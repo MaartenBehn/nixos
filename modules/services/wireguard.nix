@@ -4,19 +4,19 @@ in {
   my.secrets.networking_vpn = {
     "wireguard_private_laptop_private_key" = { 
       bitwarden = { name = "Wireguard Private Laptop"; field = "private_key";  };
-      owner = "stroby"; 
+      owner = "<username>";
     };
     "wireguard_private_local_laptop_private_key" = { 
       bitwarden = { name = "Wireguard Private Local Laptop"; field = "private_key";  };
-      owner = "stroby"; 
+      owner = "<username>";
     };
     "wireguard_fritz_behns_stroby_laptop_private_key" = { 
       bitwarden = { name = "Wireguard Fritz Behns Stroby Laptop"; field = "private_key";  };
-      owner = "stroby"; 
+      owner = "<username>";
     };
     "wireguard_fritz_behns_stroby_laptop_preshared_key" = { 
       bitwarden = { name = "Wireguard Fritz Behns Stroby Laptop"; field = "preshared_key";  };
-      owner = "stroby"; 
+      owner = "<username>";
     };
   };
 

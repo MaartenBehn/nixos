@@ -2,18 +2,18 @@
 
   my.secrets.pigman."pigman_stroby_ssh_private_key" = {
     bitwarden = { name = "Pigman"; field = "private_key"; };
-    path = "/home/stroby/.ssh/id_ed25519";
-    owner = "stroby";
+    path = "/home/<username>/.ssh/id_ed25519";
+    owner = "<username>";
   };
 
   my.secrets.pigman."pigman_stroby_ssh_key_public_key" = {
     bitwarden = { name = "Pigman"; field = "public_key"; };
-    path = "/home/stroby/.ssh/id_ed25519.pub";
-    owner = "stroby";
+    path = "/home/<username>/.ssh/id_ed25519.pub";
+    owner = "<username>";
   };
 
-  flake.modules.nixos.core = {
-    users.users."stroby".openssh.authorizedKeys.keys = [
+  flake.modules.nixos.core = { config, ... }: {
+    users.users.${config.username}.openssh.authorizedKeys.keys = [
       "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIGsrf+xBWKIdaKHDmXVXREFWCw7TNNzHgGgCdYYsI08i stroby@nixos"
     ];
   };
@@ -22,7 +22,6 @@
     imports = [
       (modulesPath + "/installer/scan/not-detected.nix")
       inputs.disko.nixosModules.disko
-      inputs.preservation.nixosModules.default
     ];
 
     boot.initrd.availableKernelModules = [ "xhci_pci" "ahci" "usb_storage" "usbhid" "sd_mod" "sr_mod" ];
@@ -134,35 +133,7 @@
       };
     };
 
-    preservation = {
-      enable = true;
-
-      preserveAt."/persistent" = {
-        directories = [
-          "/etc/nixos"
-          "/var/log"
-          {
-            directory = "/var/lib/nixos";
-            inInitrd = true;
-          }
-        ];
-
-        files = [
-          {
-            file = "/etc/machine-id";
-            inInitrd = true;
-            how = "symlink";
-          }
-        ];
-
-        users.${config.username} = {
-          directories = [
-            ".ssh"
-          ];
-          files = [ ];
-        };
-      };
-    };
+    preservation.enable = true;
 
     # Enables DHCP on each ethernet and wireless interface.
     networking.useDHCP = lib.mkDefault true;

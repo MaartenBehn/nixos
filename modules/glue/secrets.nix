@@ -22,7 +22,6 @@
 
       owner = lib.mkOption {
         type = lib.types.str;
-        default = "root";
       };
 
       path = lib.mkOption {
@@ -44,7 +43,14 @@ in {
     default = {};  
   };
 
-  config.flake.modules.nixos.core = { lib, pkgs, config, ... }: {
+  config.flake.modules.nixos.core = { lib, pkgs, config, ... }: 
+    let
+      hostUsername = config.username or "root";
+
+      resolveOwner = owner: if owner != "<username>" then owner else hostUsername;
+      resolvePath = path: builtins.replaceStrings [ "<username>" ] [ hostUsername ] path;
+    in
+      {
 
     options.my.secrets = lib.mkOption {
       type = lib.types.attrsOf options; 
@@ -54,9 +60,9 @@ in {
       my.secrets = lib.mergeAttrsList 
         (builtins.map (name: global_config.my.secrets.${name} or {}) global_config.hosts.${config.host}.modules);
 
-      sops.secrets = lib.mapAttrs (name: value: { 
-        inherit (value) owner;
-        inherit (value) path;
+      sops.secrets = lib.mapAttrs (name: value: {
+        owner = resolveOwner value.owner;
+        path = resolvePath value.path;
         inherit (value) mode;
         sopsFile = ../../.sops.secretspec.yaml;
       }) config.my.secrets;
@@ -86,43 +92,48 @@ in {
         secretspec_config = (pkgs.formats.toml { }).generate "secretspec.toml" secretspec_secrets;
 
       in [(pkgs.writeShellScriptBin "secrets-build" ''
-          set -euo pipefail
+        set -euo pipefail
 
-          SOPS_TARGET_FILE="''${1:-.sops.secretspec.yaml}"
-          TMP_JSON=$(mktemp --suffix=.json)
+        SOPS_TARGET_FILE="''${1:-.sops.secretspec.yaml}"
+        TMP_JSON=$(mktemp --suffix=.json)
 
-          cd ~/nixos
-          cleanup() {
-            cd -
-            rm -f "$TMP_JSON"
-          }
-          trap cleanup EXIT
+        cd ~/nixos
+        cleanup() {
+          cd - >/dev/null || true
+          rm -f "$TMP_JSON"
+        }
+        trap cleanup EXIT
 
-          echo "==> Syncing bitwarden"
-          bw sync
+        if [ -z "''${BW_SESSION:-}" ]; then
+          echo "==> Unlocking bitwarden"
+          export BW_SESSION
+          BW_SESSION="$(bw unlock --raw)"
+        fi
 
-          echo "==> Fetching secrets"
-          if ! secretspec export --file ${secretspec_config} --format json > "$TMP_JSON"; then
-            echo "Error: Failed to export secrets from secretspec." >&2
-            exit 1
-          fi
+        echo "==> Syncing bitwarden"
+        bw sync
 
-          if [ ! -s "$TMP_JSON" ]; then
-            echo "Error: Received empty output from secretspec." >&2
-            exit 1
-          fi
+        echo "==> Fetching secrets"
+        if ! secretspec export --file ${secretspec_config} --format json > "$TMP_JSON"; then
+          echo "Error: Failed to export secrets from secretspec." >&2
+          exit 1
+        fi
 
-          echo "==> Writing secrets"
+        if [ ! -s "$TMP_JSON" ]; then
+          echo "Error: Received empty output from secretspec." >&2
+          exit 1
+        fi
 
-          sops --encrypt \
-          --input-type json \
-          --output-type yaml \
-          "$TMP_JSON" > "$SOPS_TARGET_FILE"
+        echo "==> Writing secrets"
 
-          chmod 600 "$SOPS_TARGET_FILE"
-          echo "==> Done"
-          '')
-      ];
-    };
+        sops --encrypt \
+        --input-type json \
+        --output-type yaml \
+        "$TMP_JSON" > "$SOPS_TARGET_FILE"
+
+        chmod 600 "$SOPS_TARGET_FILE"
+        echo "==> Done"
+        '')
+      ];    };
   };
 }

@@ -145,6 +145,7 @@ PersistentKeepalive = 25
   my.secrets.pigman = {
     "wireguard_private_local_asus_private_key" = { 
       bitwarden = { name = "Wireguard Private Local Asus"; field = "private_key";  };
+      owner = "root";
     };
   };
 

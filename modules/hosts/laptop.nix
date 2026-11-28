@@ -1,18 +1,18 @@
 {
   my.secrets.laptop."laptop_stroby_ssh_private_key" = {
     bitwarden = { name = "Laptop"; field = "private_key"; };
-    path = "/home/stroby/.ssh/id_ed25519";
-    owner = "stroby";
+    path = "/home/<username>/.ssh/id_ed25519";
+    owner = "<username>";
   };
 
   my.secrets.laptop."laptop_stroby_ssh_key_public_key" = {
     bitwarden = { name = "Laptop"; field = "public_key"; };
-    path = "/home/stroby/.ssh/id_ed25519.pub";
-    owner = "stroby";
+    path = "/home/<username>/.ssh/id_ed25519.pub";
+    owner = "<username>";
   };
 
-  flake.modules.nixos.core = {
-    users.users."stroby".openssh.authorizedKeys.keys = [
+  flake.modules.nixos.core = { config, ... }: {
+    users.users.${config.username}.openssh.authorizedKeys.keys = [
       "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKi3MRFbaHZSYC0C94Lf92v5rHqhgAka46X09x/MIHBE stroby@nixos"
     ];
   };

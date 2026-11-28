@@ -36,7 +36,7 @@
       ";
 
       wantedBy = [ "multi-user.target" ];
-      serviceConfig.User = "stroby";
+      serviceConfig.User = config.username;
     };
 
     web_services."qbittorrent" = {

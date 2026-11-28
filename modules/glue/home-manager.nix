@@ -16,14 +16,14 @@ in {
       };
     };
 
-    homeManager.core = { config, ... }: {
+    homeManager.core = { lib, config, ... }: {
       programs.home-manager = {
         enable = true;
       };
 
       home.username = config.username;
       home.stateVersion = version;  
-      home.homeDirectory = "/home/${config.username}";
+      home.homeDirectory = lib.mkIf (config.username != "root") "/home/${config.username}";
     };
   };
 }

@@ -1,18 +1,18 @@
 {
   my.secrets.asus."asus_stroby_ssh_private_key" = {
     bitwarden = { name = "Asus"; field = "private_key"; };
-    path = "/home/stroby/.ssh/id_ed25519";
-    owner = "stroby";
+    path = "/home/<username>/.ssh/id_ed25519";
+    owner = "<username>";
   };
 
   my.secrets.asus."asus_stroby_ssh_key_public_key" = {
     bitwarden = { name = "Asus"; field = "public_key"; };
-    path = "/home/stroby/.ssh/id_ed25519.pub";
-    owner = "stroby";
+    path = "/home/<username>/.ssh/id_ed25519.pub";
+    owner = "<username>";
   };
 
-  flake.modules.nixos.core = {
-    users.users."stroby".openssh.authorizedKeys.keys = [
+  flake.modules.nixos.core = { config, ... }: {
+    users.users.${config.username}.openssh.authorizedKeys.keys = [
       "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMD0MCmI+FG2AjVjkWSY87OKM3NCdP9vBzobhAd8i8b stroby@nixos"
     ];
   };

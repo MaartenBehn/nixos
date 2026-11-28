@@ -3,14 +3,17 @@
     "meili_master_key" = { 
       bitwarden = { name = "Melisearch"; field = "Master Key"; };
       mode = "0444"; 
+      owner = "root";
     };
     "wanderer_pb_encryption_key" = { 
       bitwarden = { name = "Wanderer"; field = "pb_encryption_key"; };
       mode = "0444"; 
+      owner = "root";
     };
     "wanderer_proxy_secret" = { 
       bitwarden = { name = "Wanderer"; field = "proxy_secret"; };
       mode = "0444"; 
+      owner = "root";
     };
   };
 

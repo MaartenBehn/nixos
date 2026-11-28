@@ -19,7 +19,6 @@
 
     my.secrets.cli-full_."avante_nvim_gemini_api_key" = { 
       bitwarden = { name = "Gemini"; field = "API Key"; };
-      owner = "stroby"; 
     };
 
     flake.modules.homeManager.cli = { system, pkgs, ... }: {

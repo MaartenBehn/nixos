@@ -1,6 +1,7 @@
 {
   my.secrets.server."home_assistant_token" = { 
     bitwarden = { name = "Home Assistant"; field = "key"; };
+    owner = "root";
   };
 
   flake.modules.nixos.server = { pkgs, ... }:

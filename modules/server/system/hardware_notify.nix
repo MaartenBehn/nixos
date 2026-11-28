@@ -43,7 +43,7 @@
       # Thresholds
       CPU_LOAD_WARN="6.0"   # Set near your logical CPU core count
       MEM_USED_WARN=70      # Percent
-      DISK_USED_WARN=70     # Percent
+      DISK_USED_WARN=90     # Percent
       COOLDOWN=21600        # 6 hours between repeat alerts for the same issue
 
       send_alert() {

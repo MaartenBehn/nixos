@@ -1,11 +1,11 @@
 {
-  flake.modules.nixos.hyprland = {
+  flake.modules.nixos.hyprland = { config, ... }: {
     programs.hyprland = {
       enable = true;
       xwayland.enable = true;
     };
     programs.dconf.enable = true;
-    services.getty.autologinUser = "stroby";
+    services.getty.autologinUser = config.username;
   };
 
   flake.modules.homeManager.hyprland = {

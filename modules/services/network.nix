@@ -19,8 +19,6 @@
     };
 
     users.users."${config.username}" = {
-      isNormalUser = true;
-
       extraGroups = [
         "networkmanager"
       ];

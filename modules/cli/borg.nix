@@ -1,7 +1,7 @@
 {
   my.secrets.cli-full."borg_passphrase" = {
     bitwarden = { name = "Borg"; field = "password"; };
-    owner = "stroby"; 
+    owner = "<username>";
   };
 
   flake.modules.nixos.cli-full = { config, pkgs, ... }: {
@@ -52,13 +52,11 @@
 
       only_fritz_folders = [
         "study"
-        "none_encryption/study"
         "immich"
         "none_encryption/immich"
         "nextcloud"
         "none_encryption/nextcloud"
         "ellie_minibot_music"
-        "none_encryption/ellie_minibot_music"
       ];
 
       servers = [

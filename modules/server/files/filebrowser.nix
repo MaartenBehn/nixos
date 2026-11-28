@@ -1,11 +1,11 @@
 {
-  flake.modules.nixos.server = { pkgs, ... }: {
+  flake.modules.nixos.server = { pkgs, config, ... }: {
     systemd.services.filebrowser = {
       path = with pkgs; [
         filebrowser
         getent
       ];
-      script = "filebrowser --address 127.0.0.1 --port 8089 --database /home/stroby/filebrowser.db";
+      script = "filebrowser --address 127.0.0.1 --port 8089 --database /home/${config.username}/filebrowser.db";
       wantedBy = [ "multi-user.target" ];
       wants = [ "network.target" ];
       after = [ "network.target" ];

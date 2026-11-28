@@ -1,6 +1,6 @@
 {
   flake.modules.homeManager.apps = { pkgs, ... }: let
-    wine_folder = /home/stroby/nixos/wine;
+    wine_folder = ../../wine;
     wine_apps = [
       {
         name = "MagicaVoxel";

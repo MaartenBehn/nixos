@@ -1,9 +1,9 @@
 { config, self, ... }: let
   global_config = config;
 in {
-  flake.modules.nixos.core = { config, ... }: {
+  flake.modules.nixos.core = { config, lib, ... }: {
 
-    users.users."${config.username}" = {
+    users.users."${config.username}" = lib.mkIf (config.username != "root") {
       isNormalUser = true;
 
       extraGroups = [

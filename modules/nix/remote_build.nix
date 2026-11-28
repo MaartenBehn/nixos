@@ -4,6 +4,7 @@ in {
   my.secrets.core."remote_build_private_key" = {
     bitwarden = { name = "Remote Build"; field = "private_key"; };
     path = "/root/.ssh/remote_build";
+    owner = "root";
   };
 
   flake.modules.nixos.core = { pkgs, config, lib, ... }: let 

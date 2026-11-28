@@ -1,7 +1,7 @@
 {
-  flake.modules.nixos.docker = { pkgs, ... }:
+  flake.modules.nixos.docker = { pkgs, config, ... }:
   {
-    users.users.stroby.extraGroups = [ "docker" ];
+    users.users.${config.username}.extraGroups = [ "docker" ];
     virtualisation.docker.enable = true;
 
     environment.systemPackages = with pkgs; [
