@@ -63,8 +63,6 @@
       "bluetooth"
       "battery"
       "cli"
-      "hyprland"
-      "apps-minimal"
       "fix_tpm2"
     ];
 

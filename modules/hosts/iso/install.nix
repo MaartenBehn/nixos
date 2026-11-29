@@ -1,6 +1,6 @@
 {
   flake.modules.homeManager.iso = { pkgs, ... }: {
-    home.packages = with pkgs; [
+    home.packages = [
       (pkgs.writeShellScriptBin "nix-install" ''
         set -euo pipefail
 
@@ -29,10 +29,10 @@
         echo "==> Running disko (destroy,format,mount) for '$HOST'..."
         nix --experimental-features "nix-command flakes" run github:nix-community/disko/latest -- \
           --mode destroy,format,mount \
-          --flake "${FLAKE_DIR}#${HOST}"
+          --flake "''${FLAKE_DIR}#''${HOST}"
         
-        echo "==> Installing NixOS for '${FLAKE_DIR}#${HOST}'..."
-        nixos-install --root /mnt --flake "${FLAKE_DIR}#${HOST}"
+        echo "==> Installing NixOS for ''${FLAKE_DIR}#''${HOST}..."
+        nixos-install --root /mnt --flake "''${FLAKE_DIR}#''${HOST}"
 
         echo "==> Done."
       '')

@@ -32,6 +32,11 @@
       mode = lib.mkOption {
         type = lib.types.str;
         default = "0400";
+      };
+
+      neededForUsers = lib.mkOption {
+        type = lib.types.bool;
+        default = false;
       }; 
 
     };
@@ -64,6 +69,7 @@ in {
         owner = resolveOwner value.owner;
         path = resolvePath value.path;
         inherit (value) mode;
+        inherit (value) neededForUsers;
         sopsFile = ../../.sops.secretspec.yaml;
       }) config.my.secrets;
 

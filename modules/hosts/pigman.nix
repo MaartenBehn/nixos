@@ -12,6 +12,12 @@
     owner = "<username>";
   };
 
+  my.secrets.pigman."pigman_stroby_hashed_password" = {
+    bitwarden = { name = "Pigman"; field = "hashed_password"; };
+    owner = "<username>";
+    neededForUsers = true;
+  };
+
   flake.modules.nixos.core = { config, ... }: {
     users.users.${config.username}.openssh.authorizedKeys.keys = [
       "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIGsrf+xBWKIdaKHDmXVXREFWCw7TNNzHgGgCdYYsI08i stroby@nixos"
@@ -144,8 +150,7 @@
     boot.kernelPackages = pkgs.linuxPackages_6_12;
     hardware.nvidia.package = lib.mkForce config.boot.kernelPackages.nvidiaPackages.legacy_580;
 
-    boot.loader.systemd-boot.configurationLimit = lib.mkForce 1;
-
+    users.users.${config.username}.hashedPasswordFile = config.sops.secrets."pigman_stroby_hashed_password".path;
   };
 
   flake.modules.homeManager.pigman = {

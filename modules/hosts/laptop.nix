@@ -11,6 +11,12 @@
     owner = "<username>";
   };
 
+  my.secrets.laptop."laptop_stroby_hashed_password" = {
+    bitwarden = { name = "Laptop"; field = "hashed_password"; };
+    owner = "<username>";
+    neededForUsers = true;
+  };
+
   flake.modules.nixos.core = { config, ... }: {
     users.users.${config.username}.openssh.authorizedKeys.keys = [
       "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKi3MRFbaHZSYC0C94Lf92v5rHqhgAka46X09x/MIHBE stroby@nixos"
@@ -51,6 +57,8 @@
 
     nixpkgs.hostPlatform = lib.mkDefault "x86_64-linux";
     hardware.cpu.intel.updateMicrocode = lib.mkDefault config.hardware.enableRedistributableFirmware;
+
+    users.users.${config.username}.hashedPasswordFile = config.sops.secrets."laptop_stroby_hashed_password".path;
   };
 
   flake.modules.homeManager.laptop = {
