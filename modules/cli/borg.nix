@@ -48,6 +48,7 @@
         "sparkyfitness"
         "none_encryption/sparkyfitness"
         "vaultwarden"
+        "gitlab"
       ] ++ actual_folders;
 
       only_fritz_folders = [

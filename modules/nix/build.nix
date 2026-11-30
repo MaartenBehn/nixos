@@ -33,6 +33,7 @@
         cd /home/$USER/nixos/
         git add --all
         nh os switch -H asus --build-host asus-private --target-host asus-private --quiet --impure --keep-going . "$@"
+        #nh os switch -H asus --target-host asus-private --quiet --impure --keep-going . "$@"
         cd -
       '';
 

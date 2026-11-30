@@ -11,8 +11,8 @@
     owner = "<username>";
   };
 
-  my.secrets.laptop."laptop_stroby_hashed_password" = {
-    bitwarden = { name = "Laptop"; field = "hashed_password"; };
+  my.secrets.laptop_."laptop_stroby_hashed_password" = {
+    bitwarden = { name = "Laptop Login"; field = "hashed_password"; };
     owner = "<username>";
     neededForUsers = true;
   };
@@ -58,7 +58,7 @@
     nixpkgs.hostPlatform = lib.mkDefault "x86_64-linux";
     hardware.cpu.intel.updateMicrocode = lib.mkDefault config.hardware.enableRedistributableFirmware;
 
-    users.users.${config.username}.hashedPasswordFile = config.sops.secrets."laptop_stroby_hashed_password".path;
+    #users.users.${config.username}.hashedPasswordFile = config.sops.secrets."laptop_stroby_hashed_password".path;
   };
 
   flake.modules.homeManager.laptop = {

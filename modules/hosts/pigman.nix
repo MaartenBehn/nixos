@@ -13,7 +13,7 @@
   };
 
   my.secrets.pigman."pigman_stroby_hashed_password" = {
-    bitwarden = { name = "Pigman"; field = "hashed_password"; };
+    bitwarden = { name = "Pigman Login"; field = "hashed_password"; };
     owner = "<username>";
     neededForUsers = true;
   };

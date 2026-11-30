@@ -22,9 +22,9 @@
     home.packages = with pkgs; [
       secretspec
       bitwarden-cli
-      bitwarden-desktop
       age
       ssh-to-age
+      jq
 
       (pkgs.writeShellScriptBin "secrets-key-fetch" ''
         set -euo pipefail

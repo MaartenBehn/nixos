@@ -1,6 +1,7 @@
 {
   my.secrets.server."serve_asus_private_key" = {
     bitwarden = { name = "Serve Asus"; field = "private_key"; };
+    owner = "root";
   };
 
   flake.modules.nixos.server = { config, ... }: {

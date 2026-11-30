@@ -1,6 +1,7 @@
 {
   my.secrets.server.acme_cloudflare_api = { 
     bitwarden = { name = "Cloudflare"; field = "asus_acme_token"; };
+    owner = "root";
   };
 
   flake.modules.nixos.server = { config, lib, pkgs, ... }: 
