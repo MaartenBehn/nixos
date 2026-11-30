@@ -1,4 +1,5 @@
 {
+
   my.secrets.server = {
     gitlab_active_record_primary_key = { 
       bitwarden = { name = "Gitlab"; field = "activeRecordPrimaryKey"; };
