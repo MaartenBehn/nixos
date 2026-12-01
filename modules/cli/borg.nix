@@ -17,10 +17,14 @@
       backup_folder = "~/backups"; 
 
       repo_folder_to_name = repo_folder: builtins.replaceStrings ["/"] ["_"] repo_folder;
-      make_repo = repo_folder: server_name: (if server_name == "fritz_behns" then 
-        "ssh://Stroby@192.168.178.39/volume1/BackUp/asus_server/${repo_folder}" 
-      else 
-        "ssh://root@138.199.203.38/backup/${repo_folder}");
+      make_repo = repo_folder: server_name: (
+        if server_name == "fritz_behns" then 
+          "ssh://Stroby@192.168.178.39/volume1/BackUp/asus_server/${repo_folder}" 
+        else if server_name == "proxy" then 
+          "ssh://root@138.199.203.38/backup/${repo_folder}"
+        else if server_name == "asus-private" then 
+          "ssh://stroby@10.1.0.2/mnt/Data/backups/${repo_folder}"
+        else throw "Invalid server_name");
 
       make_script_inner = repo_folder: server_name: folder: pkgs.writeShellScriptBin 
         "borg_mount_${server_name}_${repo_folder_to_name repo_folder}" 
@@ -34,6 +38,11 @@
 
       make_script = repo_folder: server_name: (make_script_inner repo_folder server_name 
         ("${backup_folder}/${server_name}/${repo_folder_to_name repo_folder}")); 
+
+      servers = [
+        "fritz_behns"
+        "proxy"
+      ];
 
       actual_folders = builtins.map (name: "actual-server/${name}") [
         "user-files"
@@ -60,9 +69,8 @@
         "ellie_minibot_music"
       ];
 
-      servers = [
-        "fritz_behns"
-        "proxy"
+      asus_folders = [
+        "behns_photos" 
       ];
 
       scripts = lib.lists.flatten (
@@ -70,10 +78,13 @@
           builtins.map (server_name: 
             make_script repo_folder server_name
           ) servers
-        ) both_folders
-      ) ++ builtins.map (repo_folder: 
+        ) both_folders) 
+        ++ (builtins.map (repo_folder: 
           make_script repo_folder "fritz_behns"
-        ) only_fritz_folders;
+        ) only_fritz_folders)
+        ++ (builtins.map (repo_folder: 
+          make_script repo_folder "asus-private"
+        ) asus_folders);
 
     borg_import = pkgs.writeShellScriptBin "borg-import" ''
       set -eu
