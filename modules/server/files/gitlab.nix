@@ -62,7 +62,7 @@
     borg_settings = default_borg_settings // {
       group = "gitlab";
       paths = [
-        "${config.services.gitlab.stateDir}/backup"
+        "${config.services.gitlab.statePath}/backup"
       ];
       exclude = [
         "**/*.tmp"
@@ -109,6 +109,22 @@
 
       initialRootEmail = "admin@${config.services.maddy.primaryDomain}";
       initialRootPasswordFile = config.my.secrets.gitlab_root_password.path;
+
+      puma = {
+        workers = 0;     # 0 disables clustered workers (saves hundreds of MB; fine for low traffic)
+        threadsMin = 1;  # Lower thread count reduces memory and GIL contention
+        threadsMax = 2;  # Default is often 4; 2 is plenty for a small instance
+      };
+
+      sidekiq = {
+        concurrency = 5; # Default is much higher (often 20); 5–10 cuts background RAM
+        memoryKiller = {
+          enable = true;     # Gracefully restarts Sidekiq before Linux OOM-kills it
+          maxMemory = 1024;  # MiB cap (adjust to fit your total server RAM)
+          graceTime = 900;   # Seconds allowed above maxMemory before restart
+          shutdownWait = 30; # Seconds to let active jobs finish
+        };
+      };
     };
 
     web_services."git" = {
@@ -121,7 +137,7 @@
     services.openssh.enable = true;
 
     systemd.tmpfiles.rules = [
-      "d ${config.services.gitlab.stateDir}/backup 0750 gitlab gitlab - -"
+      "d ${config.services.gitlab.statePath}/backup 0750 gitlab gitlab - -"
     ];
 
     systemd.timers.gitlab-backup = {
@@ -138,8 +154,8 @@
         UMask = lib.mkForce "0027";
       };
       postStart = ''
-        ${pkgs.coreutils}/bin/chmod 0750 ${config.services.gitlab.stateDir}/backup || true
-        ${pkgs.coreutils}/bin/chmod 0640 ${config.services.gitlab.stateDir}/backup/dump_gitlab_backup.tar || true
+        ${pkgs.coreutils}/bin/chmod 0750 ${config.services.gitlab.statePath}/backup || true
+        ${pkgs.coreutils}/bin/chmod 0640 ${config.services.gitlab.statePath}/backup/dump_gitlab_backup.tar || true
       '';
     };
 
