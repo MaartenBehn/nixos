@@ -75,7 +75,7 @@
         "git@${config.services.maddy.primaryDomain}"
       ];
       ensureCredentials = {
-        "git${config.services.maddy.primaryDomain}".passwordFile = config.my.secrets.gitlab_mail_pw.path;
+        "git@${config.services.maddy.primaryDomain}".passwordFile = config.my.secrets.gitlab_mail_pw.path;
       };
     };
 

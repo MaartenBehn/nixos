@@ -2,10 +2,15 @@
   flake.modules.nixos.server_ssh = {
     services.openssh = {
       enable = true;
-      # require public key authentication for better security
-      settings.PasswordAuthentication = true;
+      settings.PasswordAuthentication = false;
       settings.KbdInteractiveAuthentication = false;
-      #settings.PermitRootLogin = "yes";
+      extraConfig = ''
+        Match LocalAddress 10.0.0.2,fd00:10::2
+            AllowUsers gitlab
+
+        Match LocalAddress *,!10.0.0.2,!fd00:10::2
+            AllowUsers gitlab stroby remote_build
+  '';
     };
   };
 }

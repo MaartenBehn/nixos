@@ -33,17 +33,23 @@ MTU = 1380
 PostUp = sysctl -w net.ipv4.ip_forward=1
 PostUp = sysctl -w net.ipv6.conf.all.forwarding=1
 
-PostUp = iptables -t nat -A POSTROUTING -o wg0 -j MASQUERADE
-PostUp = ip6tables -t nat -A POSTROUTING -o wg0 -j MASQUERADE
+PostUp = iptables -t nat -A PREROUTING -i eth0 -p tcp -m multiport --dports 22,80,443,587,25,143,993,465 -j DNAT --to-destination 10.0.0.2
+PostUp = ip6tables -t nat -A PREROUTING -i eth0 -p tcp -m multiport --dports 22,80,443,587,25,143,993,465 -j DNAT --to-destination [fd00:10::2]
 
-PostUp = iptables -t nat -A PREROUTING -i eth0 -p tcp -m multiport --dports 80,443,25,587,143,993,465 -j DNAT --to-destination 10.0.0.2
-PostUp = ip6tables -t nat -A PREROUTING -i eth0 -p tcp -m multiport --dports 80,443,25,587,143,993,465 -j DNAT --to-destination [fd00:10::2]
+PostUp = iptables -A FORWARD -p tcp --dport 22 -m conntrack --ctstate NEW -m recent --set --name SSH_RATELIMIT
+PostUp = iptables -A FORWARD -p tcp --dport 22 -m conntrack --ctstate NEW -m recent --update --seconds 60 --hitcount 7 --name SSH_RATELIMIT -j DROP
 
-PostDown = iptables -t nat -D POSTROUTING -o wg0 -j MASQUERADE || true
-PostDown = ip6tables -t nat -D POSTROUTING -o wg0 -j MASQUERADE || true
+PostUp = ip6tables -A FORWARD -p tcp --dport 22 -m conntrack --ctstate NEW -m recent --set --name SSH6_RATELIMIT
+PostUp = ip6tables -A FORWARD -p tcp --dport 22 -m conntrack --ctstate NEW -m recent --update --seconds 60 --hitcount 7 --name SSH6_RATELIMIT -j DROP
 
-PostDown = iptables -t nat -D PREROUTING -i eth0 -p tcp -m multiport --dports 80,443,25,587,143,993,465 -j DNAT --to-destination 10.0.0.2 || true
-PostDown = ip6tables -t nat -D PREROUTING -i eth0 -p tcp -m multiport --dports 80,443,25,587,143,993,465 -j DNAT --to-destination [fd00:10::2] || true
+PostDown = iptables -t nat -D PREROUTING -i eth0 -p tcp -m multiport --dports 22,80,443,587,25,143,993,465 -j DNAT --to-destination 10.0.0.2 || true
+PostDown = ip6tables -t nat -D PREROUTING -i eth0 -p tcp -m multiport --dports 22,80,443,587,25,143,993,465 -j DNAT --to-destination [fd00:10::2] || true
+
+PostDown = iptables -D FORWARD -p tcp --dport 22 -m conntrack --ctstate NEW -m recent --update --seconds 60 --hitcount 7 --name SSH_RATELIMIT -j DROP || true
+PostDown = iptables -D FORWARD -p tcp --dport 22 -m conntrack --ctstate NEW -m recent --set --name SSH_RATELIMIT || true
+
+PostDown = ip6tables -D FORWARD -p tcp --dport 22 -m conntrack --ctstate NEW -m recent --update --seconds 60 --hitcount 7 --name SSH6_RATELIMIT -j DROP || true
+PostDown = ip6tables -D FORWARD -p tcp --dport 22 -m conntrack --ctstate NEW -m recent --set --name SSH6_RATELIMIT || true
 
 # asus
 [Peer]
@@ -95,25 +101,46 @@ PersistentKeepalive = 25
 
     networking.wireguard.interfaces = {
       tunnel_wg = {
-        ips = [ 
-          # public incoming traffic
-          "10.0.0.2/32"           
+        ips = [
+          "10.0.0.2/32"
           "fd00:10::2/128"
-
-          # traffic coming from wg1 vpn on proxy
-          "10.1.0.2/32"        
+          "10.1.0.2/32"
           "fd00:11::2/128"
         ];
         listenPort = 51822;
         privateKeyFile = config.my.secrets."wireguard_tunnel_asus_private_key".path;
         mtu = 1380;
 
+        # Prevent NixOS from adding 0.0.0.0/0 and ::/0 to the main routing table
+        allowedIPsAsRoutes = false;
+
+        postSetup = ''
+          # Routes for the tunnel subnets in main table
+          ip route replace 10.0.0.0/24 dev tunnel_wg
+          ip route replace 10.1.0.0/24 dev tunnel_wg
+          ip -6 route replace fd00:10::/64 dev tunnel_wg
+          ip -6 route replace fd00:11::/64 dev tunnel_wg
+
+          # Policy routing table 100: send replies from 10.0.0.2 / fd00:10::2 back via tunnel_wg
+          ip route replace default dev tunnel_wg table 100
+          ip -6 route replace default dev tunnel_wg table 100
+          ip rule add from 10.0.0.2/32 lookup 100 priority 100 || true
+          ip -6 rule add from fd00:10::2/128 lookup 100 priority 100 || true
+        '';
+
+        preShutdown = ''
+          ip rule del from 10.0.0.2/32 lookup 100 priority 100 || true
+          ip -6 rule del from fd00:10::2/128 lookup 100 priority 100 || true
+          ip route flush table 100 || true
+          ip -6 route flush table 100 || true
+        '';
+        
         peers = [
           {
             # proxy
             publicKey = "DpmJigVkK0f+wK7PRWymhxouBAIrqrVdArpMdPTuOkk=";
             endpoint = "138.199.203.38:51820";
-            allowedIPs = [ "10.0.0.0/24" "10.1.0.0/24" "fd00:10::/64" "fd00:11::/64" ];
+            allowedIPs = [ "0.0.0.0/0" "::/0" ];
             persistentKeepalive = 25;
           }
         ];

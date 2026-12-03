@@ -38,6 +38,11 @@ in {
         user = "root";
       };
 
+      proxy-private = {
+        hostname = "10.1.0.1";
+        user = "root";
+      };
+
       txt = {
         hostname = "192.168.178.28";
         user = "root";

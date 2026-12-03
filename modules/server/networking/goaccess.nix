@@ -16,7 +16,7 @@
           --date-format='%d/%b/%Y' \
           --time-format='%H:%M:%S' \
           --real-time-html \
-          --ws-url=ws://stats.local:80/goaccess-ws \
+          --ws-url=wss://stats.local.stroby.org:443/goaccess-ws \
           --port=7890
           '';        
         Restart = "always";
@@ -26,14 +26,7 @@
       };
     };
 
-    services.nginx.appendHttpConfig = ''
-      log_format vhost_combined '$host:$server_port $remote_addr - $remote_user [$time_local] '
-                                '"$request" $status $body_bytes_sent '
-                                '"$http_referer" "$http_user_agent"';
-
-      access_log /var/log/nginx/access.log vhost_combined;
-    '';
-
+    
     web_services.stats = {
       domains = "local";
 
@@ -46,9 +39,14 @@
         "/goaccess-ws" = {
           proxyPass = "http://127.0.0.1:7890";
           extraConfig = ''
-          proxy_http_version 1.1;
-          proxy_set_header Upgrade $http_upgrade;
-          proxy_set_header Connection "Upgrade";
+            proxy_http_version 1.1;
+            proxy_set_header Upgrade $http_upgrade;
+            proxy_set_header Connection "upgrade";
+            proxy_set_header Host $host;
+            proxy_set_header X-Real-IP $remote_addr;
+            proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+            proxy_read_timeout 86400s;
+            proxy_send_timeout 86400s;          
           '';
         };
       };

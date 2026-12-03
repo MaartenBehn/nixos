@@ -52,11 +52,6 @@
       forceSSL = true;
       listenAddresses = [ "0.0.0.0" "10.1.0.2" "10.2.0.1" "[::]" "[fd00:11::2]" "[fd00:12::1]" ];
 
-      extraConfig = ''
-        access_log /var/log/nginx/sparkyfitness-access.log;
-        error_log /var/log/nginx/sparkyfitness-error.log warn;
-      '';
-
       locations = {
         "/".extraConfig = ''
           add_header X-Content-Type-Options "nosniff";
