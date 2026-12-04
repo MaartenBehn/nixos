@@ -164,7 +164,6 @@
       "networking"
       "networking_vpn"
       "cli"
-      "cli-full"
       "nvidia"
       "server_base"
       "server_ssh"
@@ -176,14 +175,11 @@
     domains.public = null; 
     domains.local = "local";
     build = {
-      remote = true;
+      remote_worker = false;
       maxJobs = 3;
       speedFactor = 2;
       supportedFeatures = [ "kvm" "nixos-test" "big-parallel" "nvidia-gpu" ];
-      cores = {
-        big-parallel = 6;
-        base = 12;
-      };
+      cores = 12;
     };
   };
 }

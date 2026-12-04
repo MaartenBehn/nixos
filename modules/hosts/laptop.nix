@@ -96,14 +96,11 @@
 
     local_ip = "192.168.0.30";
     build = {
-      remote = true;
+      remote_worker = false;
       maxJobs = 1;
       speedFactor = 3;
       supportedFeatures = [ "kvm" "nixos-test" "big-parallel" ];
-      cores = {
-        big-parallel = 12;
-        base = 16;
-      };
+      cores = 16;
     };
 
   };

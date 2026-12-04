@@ -94,14 +94,11 @@
     domains.public = "stroby.org"; 
     domains.local = "local.stroby.org";
     build = {
-      remote = true;
+      remote_worker = true;
       maxJobs = 1;
       speedFactor = 1;
       supportedFeatures = [ "kvm" "nixos-test" ];
-      cores = {
-        big-parallel = 2;
-        base = 8;
-      };
+      cores = 8;
     };
   };
 }

@@ -69,14 +69,11 @@
     local_ip = "127.0.0.1";
 
     build = {
-      remote = false;
-      maxJobs = 10;
+      remote_worker = false;
+      maxJobs = 20;
       speedFactor = 1;
       supportedFeatures = [ "kvm" "nixos-test" ];
-      cores = {
-        big-parallel = 4;
-        base = 8;
-      };
+      cores = 16;
     };
   };
 

@@ -1,10 +1,25 @@
-{ inputs, ... }: let 
+{ ... }: let 
  iso_sops_key_path = "/run/secrets/iso_sops_key"; 
 in {
   my.secrets.core."iso_sops_key" = {
     bitwarden = { name = "sops iso"; field = "private_key"; };
     owner = "<username>";
     path = iso_sops_key_path;
+  };
+
+  my.secrets.iso."pigman_sops_key" = {
+    bitwarden = { name = "sops pigman"; field = "private_key"; };
+    owner = "<username>";
+  };
+
+  my.secrets.iso."laptop_sops_key" = {
+    bitwarden = { name = "sops pigman"; field = "private_key"; };
+    owner = "<username>";
+  };
+
+  my.secrets.iso."asus_sops_key" = {
+    bitwarden = { name = "sops pigman"; field = "private_key"; };
+    owner = "<username>";
   };
   
   flake.modules.nixos.iso = { config, lib, pkgs, ... }:
@@ -27,4 +42,30 @@ in {
       warnings = lib.optional (!hasKeyFile)
         "isoBakedKey: ${iso_sops_key_path} not found; ISO will build without a baked sops age key.";
     };
+
+  flake.modules.homeManager.iso = { pkgs, config, ... }: {
+    home.packages = [
+
+      (pkgs.writeShellScriptBin "secrets-key-copy" ''
+        set -euo pipefail
+
+        HOST="''${1:-}"
+        TARGET_FILE="''${2:-/mnt/var/lib/sops-nix/key.txt}"
+
+        if [ -z "$HOST" ]; then
+          echo "Usage: secrets-key-copy <hostname> [target_file]"
+          echo "Example: secrets-key-copy pigman /mnt/var/lib/sops-nix/key.txt"
+          exit 1
+        fi
+
+        mkdir -p "$(dirname "$TARGET_FILE")"
+        cp /run/secrets/''${HOST}_sops_key $TARGET_FILE 
+        chmod 0400 "$TARGET_FILE"
+        
+        echo "==> Age key written to $TARGET_FILE"
+        echo "==> Public recipient:"
+        age-keygen -y "$TARGET_FILE"
+      '')
+    ];
+  };
 }
