@@ -80,6 +80,92 @@ PersistentKeepalive = 25
 */
 
 {
+  my.secrets.proxy = {
+    "wireguard_tunnel_proxy_private_key" = {
+      bitwarden = { name = "Wireguard Tunnel Proxy"; field = "private_key"; };
+      owner = "root";
+    };
+
+    "wireguard_private_proxy_private_key" = {
+      bitwarden = { name = "Wireguard Private Proxy"; field = "private_key"; };
+      owner = "root";
+    };
+  };
+
+  flake.modules.nixos.proxy = { config, pkgs, ... }: {
+    boot.kernel.sysctl = {
+      "net.ipv4.ip_forward" = 1;
+      "net.ipv6.conf.all.forwarding" = 1;
+    };
+
+    networking.firewall = {
+      enable = true;
+      trustedInterfaces = [ "wg0" "wg1" ];
+      allowedUDPPorts = [ 51820 51821 ];
+    };
+
+    networking.wireguard.interfaces = {
+      wg0 = {
+        ips = [ "10.0.0.1/24" "fd00:10::1/64" ];
+        listenPort = 51820;
+        privateKeyFile = config.my.secrets."wireguard_tunnel_proxy_private_key".path;
+        mtu = 1380;
+
+        postSetup = ''
+          ${pkgs.iptables}/bin/iptables -t nat -A PREROUTING -i eth0 -p tcp -m multiport --dports 22,80,443,587,25,143,993,465 -j DNAT --to-destination 10.0.0.2
+          ${pkgs.iptables}/bin/ip6tables -t nat -A PREROUTING -i eth0 -p tcp -m multiport --dports 22,80,443,587,25,143,993,465 -j DNAT --to-destination [fd00:10::2]
+
+          ${pkgs.iptables}/bin/iptables -A FORWARD -p tcp --dport 22 -m conntrack --ctstate NEW -m recent --set --name SSH_RATELIMIT
+          ${pkgs.iptables}/bin/iptables -A FORWARD -p tcp --dport 22 -m conntrack --ctstate NEW -m recent --update --seconds 60 --hitcount 7 --name SSH_RATELIMIT -j DROP
+
+          ${pkgs.iptables}/bin/ip6tables -A FORWARD -p tcp --dport 22 -m conntrack --ctstate NEW -m recent --set --name SSH6_RATELIMIT
+          ${pkgs.iptables}/bin/ip6tables -A FORWARD -p tcp --dport 22 -m conntrack --ctstate NEW -m recent --update --seconds 60 --hitcount 7 --name SSH6_RATELIMIT -j DROP
+        '';
+
+        postShutdown = ''
+          ${pkgs.iptables}/bin/iptables -t nat -D PREROUTING -i eth0 -p tcp -m multiport --dports 22,80,443,587,25,143,993,465 -j DNAT --to-destination 10.0.0.2 || true
+          ${pkgs.iptables}/bin/ip6tables -t nat -D PREROUTING -i eth0 -p tcp -m multiport --dports 22,80,443,587,25,143,993,465 -j DNAT --to-destination [fd00:10::2] || true
+
+          ${pkgs.iptables}/bin/iptables -D FORWARD -p tcp --dport 22 -m conntrack --ctstate NEW -m recent --update --seconds 60 --hitcount 7 --name SSH_RATELIMIT -j DROP || true
+          ${pkgs.iptables}/bin/iptables -D FORWARD -p tcp --dport 22 -m conntrack --ctstate NEW -m recent --set --name SSH_RATELIMIT || true
+
+          ${pkgs.iptables}/bin/ip6tables -D FORWARD -p tcp --dport 22 -m conntrack --ctstate NEW -m recent --update --seconds 60 --hitcount 7 --name SSH6_RATELIMIT -j DROP || true
+          ${pkgs.iptables}/bin/ip6tables -D FORWARD -p tcp --dport 22 -m conntrack --ctstate NEW -m recent --set --name SSH6_RATELIMIT || true
+        '';
+
+        peers = [
+          {
+            # asus
+            publicKey = "by9caER0IW6jSFfqNCD6CAN8SddjqB1GP7ylb2r6kw8=";
+            allowedIPs = [ "10.0.0.2/32" "10.1.0.2/32" "fd00:10::2/128" "fd00:11::2/128" ];
+            persistentKeepalive = 25;
+          }
+        ];
+      };
+
+      wg1 = {
+        ips = [ "10.1.0.1/24" "fd00:11::1/64" ];
+        listenPort = 51821;
+        privateKeyFile = config.my.secrets."wireguard_private_proxy_private_key".path;
+
+        peers = [
+          {
+            # laptop
+            publicKey = "+8tnywj+wDGQz8mkJE/9eECh2QBLy7yJwoQpQ6sgsBk=";
+            allowedIPs = [ "10.1.0.3/32" "fd00:11::3/128" ];
+            persistentKeepalive = 25;
+          }
+          {
+            # phone
+            publicKey = "LyvcC36v0jZrStd2YnWIFB7iTc0ujwtDlr5C6xYGpQk=";
+            allowedIPs = [ "10.1.0.4/32" "fd00:11::4/128" ];
+            persistentKeepalive = 25;
+          }
+        ];
+      };
+    };
+  };
+
   my.secrets.asus = {
     "wireguard_tunnel_asus_private_key" = { 
       bitwarden = { name = "Wireguard Tunnel Asus"; field = "private_key";  };

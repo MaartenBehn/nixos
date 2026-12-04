@@ -99,7 +99,7 @@
     };
 
     services.borgbackup.jobs.proxy_vaultwarden = borg_settings // {
-      repo = "ssh://root@138.199.203.38/backup/vaultwarden";
+      repo = "ssh://root@10.0.0.1/backup/vaultwarden";
       startAt = "*-*-* 04:50";
     };
    

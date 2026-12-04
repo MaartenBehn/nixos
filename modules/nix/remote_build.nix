@@ -58,9 +58,9 @@ in {
     nix.distributedBuilds = true;
     nix.settings.builders-use-substitutes = true;
 
-    nix.extraOptions = ''
-      builders = @/run/nix/active_builders
-    '';
+    # nix.extraOptions = ''
+    #  builders = @/run/nix/active_builders
+    #'';
 
     system.activationScripts.updateBuilders = {
       text = "${update_builders}";

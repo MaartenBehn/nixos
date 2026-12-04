@@ -84,6 +84,13 @@
 
       # High-confidence scanner/exploit-tool user agents (matched case-insensitively as substrings)
       scannerUserAgents = [
+        "Bot"
+        "bot"
+        "scan"
+        "Scan"
+        "ai"
+        "Ai"
+        "AI"
         "fasthttp"
         "Nx-zDHub"
         "zgrab"
@@ -110,6 +117,9 @@
         "httpx - Open-source"
         "Hello, World"
         "Mozilla/5\\.0 zgrab"
+        "CensysInspect"
+        "CyberConvoyScout"
+        "rust_sniffer"
       ];
 
       statusCodesRegex = codes: "(?:" + lib.concatStringsSep "|" codes + ")";

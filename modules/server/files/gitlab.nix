@@ -165,7 +165,7 @@
     };
 
     services.borgbackup.jobs.proxy_gitlab = borg_settings // {
-      repo = "ssh://root@138.199.203.38/backup/gitlab";
+      repo = "ssh://root@10.0.0.1/backup/gitlab";
       startAt = "*-*-* 05:35";
     };
 

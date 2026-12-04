@@ -20,7 +20,7 @@
     };
 
     build = {
-      remote = lib.mkOption {
+      remote_worker = lib.mkOption {
         type = lib.types.bool;
         default = false;
       };
@@ -32,26 +32,30 @@
 
       maxJobs = lib.mkOption {
         type = lib.types.int;
-        default = 1;
+        default = 2;
+      };
+
+      local_commands = {
+        maxJobs = lib.mkOption {
+          type = lib.types.int;
+          default = 8;
+        };
+
+        cores = lib.mkOption {
+          type = lib.types.int;
+          default = 8;
+        };
       };
 
       supportedFeatures = lib.mkOption {
         type = lib.types.listOf lib.types.str; 
-        default = [ "kvm" "big-parallel" "nixos-test" ];
+        default = [ "kvm" "nixos-test" ];
       };
 
-      cores = {
-        big-parallel = lib.mkOption {
-          type = lib.types.int;
-          default = 4;
-        };
-
-        base = lib.mkOption {
-          type = lib.types.int;
-          default = 0;
-        };
+      cores = lib.mkOption {
+        type = lib.types.int;
+        default = 8;
       };
-
     };
   };
 

@@ -66,7 +66,7 @@
             value = default_borg_settings // {
               group = "actual";
               paths = path;
-              repo = "ssh://root@138.199.203.38/backup/actual-server/${name}";
+              repo = "ssh://root@10.0.0.1/backup/actual-server/${name}";
               startAt = "*-*-* 03:15";
             };
           }

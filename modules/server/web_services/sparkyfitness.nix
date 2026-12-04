@@ -168,7 +168,7 @@
     services.borgbackup.jobs.proxy_sparkyfitness = default_borg_settings // {
       group = "sparkyfitness";
       paths = "/var/lib/sparkyfitness";
-      repo = "ssh://root@138.199.203.38/backup/sparkyfitness";
+      repo = "ssh://root@10.0.0.1/backup/sparkyfitness";
       startAt = "*-*-* 06:00";
     };
    

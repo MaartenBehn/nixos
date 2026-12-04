@@ -70,13 +70,13 @@
           exit 1
         fi
 
-        mkdir -p "$(dirname "$TARGET_FILE")"
-        printf '%s\n' "$AGE_KEY" > "$TARGET_FILE"
-        chmod 0400 "$TARGET_FILE"
+        sudo mkdir -p "$(dirname "$TARGET_FILE")"
+        sudo printf '%s\n' "$AGE_KEY" > "$TARGET_FILE"
+        sudo chmod 0400 "$TARGET_FILE"
 
         echo "==> Age key written to $TARGET_FILE"
         echo "==> Public recipient:"
-        age-keygen -y "$TARGET_FILE"
+        sudo age-keygen -y "$TARGET_FILE"
       '')
     ];
 
