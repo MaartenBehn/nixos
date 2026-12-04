@@ -2,14 +2,14 @@
 
   my.secrets.iso."iso_stroby_ssh_private_key" = {
     bitwarden = { name = "Iso"; field = "private_key"; };
-    path = "/home/<username>/.ssh/id_ed25519";
-    owner = "<username>";
+    path = "/root/.ssh/id_ed25519";
+    owner = "root";
   };
 
   my.secrets.iso."iso_stroby_ssh_key_public_key" = {
     bitwarden = { name = "Iso"; field = "public_key"; };
-    path = "/home/<username>/.ssh/id_ed25519.pub";
-    owner = "<username>";
+    path = "/root/.ssh/id_ed25519.pub";
+    owner = "root";
   };
 
   flake.modules.nixos.core = { config, ... }: {

@@ -12,7 +12,7 @@
     sops.age.keyFile = "/var/lib/sops-nix/key.txt";
 
     preservation.preserveAt."/persistent".files = [{
-      file = config.sops.age.keyFile;
+      file = "/var/lib/sops-nix/key.txt";
       inInitrd = true;
       mode = "0400";
     }];

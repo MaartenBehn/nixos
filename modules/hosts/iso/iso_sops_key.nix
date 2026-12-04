@@ -50,7 +50,7 @@ in {
         set -euo pipefail
 
         HOST="''${1:-}"
-        TARGET_FILE="''${2:-/mnt/var/lib/sops-nix/key.txt}"
+        TARGET_FILE="''${2:-/mnt/persistent/var/lib/sops-nix/key.txt}"
 
         if [ -z "$HOST" ]; then
           echo "Usage: secrets-key-copy <hostname> [target_file]"
@@ -59,6 +59,7 @@ in {
         fi
 
         mkdir -p "$(dirname "$TARGET_FILE")"
+        chmod 700 "$(dirname "$TARGET_FILE")"
         cp /run/secrets/''${HOST}_sops_key $TARGET_FILE 
         chmod 0400 "$TARGET_FILE"
         

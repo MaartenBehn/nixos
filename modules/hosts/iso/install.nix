@@ -25,11 +25,21 @@
           --mode destroy,format,mount \
           --flake "''${FLAKE_DIR}#''${HOST}"
 
-        echo "==> Pushing sops key"
-        secrets-key-fetch ''${HOST} /mnt/var/lib/sops-nix/key.txt 
-        
+        if [ -d /mnt/persistent ]; then
+          echo "==> Copying sops key"
+          secrets-key-copy ''${HOST} /mnt/persistent/var/lib/sops-nix/key.txt
+          
+          echo "==> Create machine-id"
+          mkdir -p /mnt/persistent/etc
+          systemd-machine-id-setup --root="/mnt/persistent"
+          chmod 0444 /mnt/persistent/etc/machine-id
+        else
+          echo "==> Copying sops key"
+          secrets-key-copy ''${HOST} /mnt/var/lib/sops-nix/key.txt
+        fi
+
         echo "==> Installing NixOS for ''${FLAKE_DIR}#''${HOST}..."
-        nixos-install --root /mnt --flake "''${FLAKE_DIR}#''${HOST}"
+        nixos-install --no-root-passwd --root /mnt --flake "''${FLAKE_DIR}#''${HOST}"
 
         echo "==> Done."
       '')

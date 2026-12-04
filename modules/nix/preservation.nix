@@ -24,7 +24,6 @@
 
         users.${config.username} = {
           directories = [
-            ".ssh"
           ];
           files = [ ];
         };

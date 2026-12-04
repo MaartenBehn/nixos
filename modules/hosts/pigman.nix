@@ -1,21 +1,42 @@
 { inputs, ... }: {
+  my.secrets.pigman."pigman_host_ssh_private_key" = {
+    bitwarden = { name = "Pigman Host"; field = "private_key"; };
+    path = "/etc/ssh/ssh_host_ed25519_key";
+    owner = "root";
+    neededForUsers = true;
+  };
+
+  my.secrets.pigman."pigman_host_ssh_public_key" = {
+    bitwarden = { name = "Pigman Host"; field = "public_key"; };
+    path = "/etc/ssh/ssh_host_ed25519_key.pub";
+    owner = "root";
+    neededForUsers = true;
+  };
+
+  my.secrets.pigman."pigman_host_rsa_ssh_private_key" = {
+    bitwarden = { name = "Pigman Host rsa"; field = "private_key"; };
+    path = "/etc/ssh/ssh_host_rsa_key";
+    owner = "root";
+    neededForUsers = true;
+  };
+
+  my.secrets.pigman."pigman_host_rsa_ssh_public_key" = {
+    bitwarden = { name = "Pigman Host rsa"; field = "public_key"; };
+    path = "/etc/ssh/ssh_host_rsa_key.pub";
+    owner = "root";
+    neededForUsers = true;
+  };
 
   my.secrets.pigman."pigman_stroby_ssh_private_key" = {
-    bitwarden = { name = "Pigman"; field = "private_key"; };
+    bitwarden = { name = "Pigman Stroby"; field = "private_key"; };
     path = "/home/<username>/.ssh/id_ed25519";
     owner = "<username>";
   };
 
-  my.secrets.pigman."pigman_stroby_ssh_key_public_key" = {
-    bitwarden = { name = "Pigman"; field = "public_key"; };
+  my.secrets.pigman."pigman_stroby_ssh_public_key" = {
+    bitwarden = { name = "Pigman Stroby"; field = "public_key"; };
     path = "/home/<username>/.ssh/id_ed25519.pub";
     owner = "<username>";
-  };
-
-  my.secrets.pigman."pigman_stroby_hashed_password" = {
-    bitwarden = { name = "Pigman Login"; field = "hashed_password"; };
-    owner = "<username>";
-    neededForUsers = true;
   };
 
   flake.modules.nixos.core = { config, ... }: {
@@ -24,6 +45,18 @@
     ];
   };
 
+  my.secrets.pigman."pigman_root_hashed_password" = {
+    bitwarden = { name = "Pigman Login"; field = "hashed_password"; };
+    owner = "root";
+    neededForUsers = true;
+  };
+
+  my.secrets.pigman."pigman_stroby_hashed_password" = {
+    bitwarden = { name = "Pigman Login"; field = "hashed_password"; };
+    owner = "<username>";
+    neededForUsers = true;
+  };
+  
   flake.modules.nixos.pigman = { modulesPath, lib, config, pkgs, ... }: {
     imports = [
       (modulesPath + "/installer/scan/not-detected.nix")
@@ -150,7 +183,10 @@
     boot.kernelPackages = pkgs.linuxPackages_6_12;
     hardware.nvidia.package = lib.mkForce config.boot.kernelPackages.nvidiaPackages.legacy_580;
 
-    users.users.${config.username}.hashedPasswordFile = config.sops.secrets."pigman_stroby_hashed_password".path;
+    users.users.root.hashedPasswordFile = config.sops.secrets.pigman_root_hashed_password.path;
+    users.users.${config.username}.hashedPasswordFile = config.sops.secrets.pigman_stroby_hashed_password.path;
+
+    sops.age.keyFile = lib.mkForce "/persistent/var/lib/sops-nix/key.txt";
   };
 
   flake.modules.homeManager.pigman = {
