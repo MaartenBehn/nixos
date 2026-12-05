@@ -209,6 +209,7 @@
             port = sshPorts;
             filter = "sshd";
             backend = "systemd";
+            journalmatch = ''_SYSTEMD_UNIT=sshd.service'';
             maxretry = 2;
             findtime = "1d";
             bantime = "6h";
