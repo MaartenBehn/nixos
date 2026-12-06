@@ -187,6 +187,17 @@
     users.users.${config.username}.hashedPasswordFile = config.sops.secrets.pigman_stroby_hashed_password.path;
 
     sops.age.keyFile = lib.mkForce "/persistent/var/lib/sops-nix/key.txt";
+
+    preservation.preserveAt."/persistent" = {
+      users.${config.username} = {
+        directories = [
+          {
+            directory = ".ssh";
+            mode = "0700";
+          }
+        ];
+      };
+    };
   };
 
   flake.modules.homeManager.pigman = {
