@@ -10,6 +10,10 @@
     programs.fuse.userAllowOther = true;
 
     users.users.${config.username}.extraGroups = [ "fuse" ];
+
+    preservation.preserveAt."/persistent".users.${config.username}.directories = [
+      ".config/borg"
+    ];
   };
 
   flake.modules.homeManager.cli-full = { pkgs, lib, ... }: 

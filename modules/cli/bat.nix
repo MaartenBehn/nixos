@@ -13,4 +13,14 @@
       ];
     };
   };
+
+  flake.modules.nixos.cli = { config, lib, ... }: {
+    systemd.tmpfiles.settings."50-user-bat" = lib.mkIf config.preservation.enable {
+      "/home/${config.username}/.config/bat".d = {
+        user = config.username;
+        group = "users";
+        mode = "0755";
+      };
+    };
+  };
 }

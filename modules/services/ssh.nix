@@ -1,13 +1,21 @@
 { config, ... }: let 
   global_config = config;
 in {
-  flake.modules.nixos.core = {
+  flake.modules.nixos.core = { config, ... }: {
     programs.ssh = {
       extraConfig = ''
         Host *
           StrictHostKeyChecking accept-new
       '';
     };
+
+    systemd.tmpfiles.settings."50-user-ssh" = {
+      "/home/${config.username}/.ssh".d = {
+        user = config.username;
+        group = "users";
+        mode = "0700";
+      };
+    };  
   };
 
   flake.modules.homeManager.cli.programs.ssh = { 
@@ -53,15 +61,5 @@ in {
         user = "stroby";
       };
     }; 
-  };
-
-  flake.modules.nixos.preservation = { config, ... }: {
-    systemd.tmpfiles.settings."50-user-ssh" = {
-      "/home/${config.username}/.ssh".d = {
-        user = config.username;
-        group = "users";
-        mode = "0700";
-      };
-    };  
   };
 }

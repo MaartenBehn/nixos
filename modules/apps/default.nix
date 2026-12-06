@@ -54,4 +54,39 @@
       #prismlauncher
     ]);
   };
+
+  flake.modules.nixos.apps-minimal = { config, ... }: {
+    preservation.preserveAt."/persistent".users.${config.username}.directories = [
+      ".config/mozilla"
+    ];
+  };
+
+  flake.modules.nixos.apps = { config, ... }: {
+    preservation.preserveAt."/persistent".users.${config.username} = {
+      directories = [
+        ".local/state/mpv"
+        ".config/onlyoffice"
+        ".local/share/onlyoffice"
+        ".config/pdfarranger"
+        ".config/obsidian"
+        ".config/Webcamoid"
+        ".config/obs-studio"
+        ".config/Signal"
+        ".config/discord"
+        ".config/GIMP"
+        ".local/share/kdenlive"
+        ".config/blender"
+        ".config/kicad"
+        ".local/share/kicad"
+        ".config/bleachbit"
+        ".config/qalculate"
+        ".local/share/qalculate"
+        ".zoom"
+      ];
+      files = [
+        ".config/kdenliverc"
+        ".config/zoomus.conf"
+      ];
+    };
+  };
 }

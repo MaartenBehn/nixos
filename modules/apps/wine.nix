@@ -39,4 +39,10 @@
       wineWow64Packages.wayland
     ] ++ builtins.map make_wine wine_apps);
   };
+
+  flake.modules.nixos.apps = { config, ... }: {
+    preservation.preserveAt."/persistent".users.${config.username}.directories = [
+      ".wine"
+    ];
+  };
 }

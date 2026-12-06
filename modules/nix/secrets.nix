@@ -1,6 +1,6 @@
 { inputs, ... }: {
 
-  flake.modules.nixos.core = {
+  flake.modules.nixos.core = { config, ... }: {
     imports = [ 
       inputs.sops-nix.nixosModules.sops
     ];
@@ -9,17 +9,13 @@
     sops.defaultSopsFormat = "yaml";
 
     sops.age.sshKeyPaths = [];
-    sops.age.keyFile = "/var/lib/sops-nix/key.txt";
-  };
+    sops.age.keyFile = if config.preservation.enable then "/persistent/var/lib/sops-nix/key.txt" else "/var/lib/sops-nix/key.txt";
 
-  flake.modules.nixos.preservation = { lib, ... }: {
     preservation.preserveAt."/persistent".files = [{
       file = "/var/lib/sops-nix/key.txt";
       inInitrd = true;
       mode = "0400";
     }];
-
-    sops.age.keyFile = lib.mkForce "/persistent/var/lib/sops-nix/key.txt";
   };
 
   flake.modules.homeManager.core = { pkgs, config, ... }: {

@@ -1,11 +1,11 @@
 { inputs, ... }: {
-  flake.modules.nixos.preservation = { config, lib, ... }: {
+  flake.modules.nixos.core = { config, lib, ... }: {
     imports = [
        inputs.preservation.nixosModules.default
     ];
 
     preservation = {
-      enable = true;
+      enable = lib.mkDefault false;
 
       preserveAt."/persistent" = {
         directories = [

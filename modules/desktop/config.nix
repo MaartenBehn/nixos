@@ -1,5 +1,5 @@
 {
-  flake.modules.nixos.hyprland = { config, ... }: {
+  flake.modules.nixos.hyprland = { config, lib, ... }: {
     programs.hyprland = {
       enable = true;
       xwayland.enable = true;
@@ -8,7 +8,7 @@
     services.getty.autologinUser = config.username;
   };
 
-  flake.modules.homeManager.hyprland = {
+  flake.modules.homeManager.hyprland = { pkgs, ... }: {
     systemd.user.targets.hyprland-session.Unit.Wants = [
       "xdg-desktop-autostart.target"
     ];

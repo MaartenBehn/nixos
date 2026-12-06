@@ -55,4 +55,19 @@
       };
     };
   };
+
+  flake.modules.nixos.apps = { config, lib, ... }: {
+    preservation.preserveAt."/persistent".users.${config.username}.directories = [
+      ".config/nemo"
+      ".local/share/nemo"
+    ];
+
+    systemd.tmpfiles.settings."50-user-udiskie" = lib.mkIf config.preservation.enable {
+      "/home/${config.username}/.config/udiskie".d = {
+        user = config.username;
+        group = "users";
+        mode = "0755";
+      };
+    };
+  };
 }

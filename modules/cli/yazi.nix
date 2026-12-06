@@ -72,4 +72,18 @@
       };
     };
   };
+
+  flake.modules.nixos.cli = { config, lib, ... }: {
+    preservation.preserveAt."/persistent".users.${config.username}.directories = [
+      ".local/state/yazi"
+    ];
+
+    systemd.tmpfiles.settings."50-user-yazi" = lib.mkIf config.preservation.enable {
+      "/home/${config.username}/.config/yazi".d = {
+        user = config.username;
+        group = "users";
+        mode = "0755";
+      };
+    };
+  };
 }

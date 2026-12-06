@@ -9,4 +9,14 @@
       rounded_corners = false;
     };
   };
+
+  flake.modules.nixos.cli = { config, lib, ... }: {
+    systemd.tmpfiles.settings."50-user-btop" = lib.mkIf config.preservation.enable {
+      "/home/${config.username}/.config/btop".d = {
+        user = config.username;
+        group = "users";
+        mode = "0755";
+      };
+    };
+  };
 }

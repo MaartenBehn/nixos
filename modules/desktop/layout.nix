@@ -329,4 +329,10 @@
         ];
       };
     };
+
+  flake.modules.nixos.hyprland = { config, ... }: {
+    preservation.preserveAt."/persistent".users.${config.username}.directories = [
+      ".config/layout"
+    ];
+  };
 }

@@ -1,5 +1,5 @@
 {
-  flake.modules.nixos.games = { pkgs, ... }: {
+  flake.modules.nixos.games = { pkgs, config, ... }: {
     environment.systemPackages = with pkgs; [
       (lutris.override {
         extraLibraries =  pkgs: [
@@ -9,6 +9,11 @@
           # List package dependencies here
         ];
       })
+    ];
+
+    preservation.preserveAt."/persistent".users.${config.username}.directories = [
+      ".config/lutris"
+      ".local/share/lutris"
     ];
   };
 }

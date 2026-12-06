@@ -154,4 +154,14 @@
       xdg.configFile."swaync/style.css".source = ./style.css;
       xdg.configFile."swaync/config.json".source = config_file;
     };
+
+  flake.modules.nixos.hyprland = { config, lib, ... }: {
+    systemd.tmpfiles.settings."50-user-swaync" = lib.mkIf config.preservation.enable {
+      "/home/${config.username}/.config/swaync".d = {
+        user = config.username;
+        group = "users";
+        mode = "0755";
+      };
+    };
+  };
 }

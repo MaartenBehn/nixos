@@ -5,7 +5,7 @@
     ]);
   };
 
-  flake.modules.nixos.apps = { pkgs, ... }: {
+  flake.modules.nixos.apps = { pkgs, config, ... }: {
     networking.firewall = {
       allowedTCPPorts = [
         24727
@@ -14,6 +14,11 @@
         24727
       ];
     };
+
+    preservation.preserveAt."/persistent".users.${config.username}.directories = [
+      ".config/AusweisApp"
+      ".local/share/AusweisApp2"
+    ];
   };
 
 }

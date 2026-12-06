@@ -32,7 +32,6 @@
       jq                                # JSON processor
       libnotify                         # notify-send used to send desktop notifications
       tdf                               # cli pdf viewer
-      ncspot                            # Neo curses Spotify    
 
       ## Fun CLI 
       cbonsai                           # terminal screensaver

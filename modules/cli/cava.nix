@@ -25,4 +25,14 @@
       gradient_color_8 = '#cd231d'
     '';
   };
+
+  flake.modules.nixos.cli-full = { config, lib, ... }: {
+    systemd.tmpfiles.settings."50-user-cava" = lib.mkIf config.preservation.enable {
+      "/home/${config.username}/.config/cava".d = {
+        user = config.username;
+        group = "users";
+        mode = "0755";
+      };
+    };
+  };
 }

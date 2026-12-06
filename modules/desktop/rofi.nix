@@ -128,4 +128,14 @@
         }
       '';
     };
+
+  flake.modules.nixos.hyprland = { config, lib, ... }: {
+    systemd.tmpfiles.settings."50-user-rofi" = lib.mkIf config.preservation.enable {
+      "/home/${config.username}/.config/rofi".d = {
+        user = config.username;
+        group = "users";
+        mode = "0755";
+      };
+    };
+  };
 }

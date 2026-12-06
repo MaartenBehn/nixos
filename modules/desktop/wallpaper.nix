@@ -82,4 +82,14 @@
         use_xdg_state = False
       '';
     };
+
+  flake.modules.nixos.hyprland = { config, lib, ... }: {
+    systemd.tmpfiles.settings."50-user-waypaper" = lib.mkIf config.preservation.enable {
+      "/home/${config.username}/.config/waypaper".d = {
+        user = config.username;
+        group = "users";
+        mode = "0755";
+      };
+    };
+  };
 }

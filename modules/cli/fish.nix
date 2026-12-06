@@ -1,7 +1,23 @@
 {
-  flake.modules.nixos.cli = { pkgs, config, ... }: {
+  flake.modules.nixos.cli = { pkgs, config, lib, ... }: {
     users.users."${config.username}".shell = pkgs.fish;
     programs.fish.enable = true;
+
+    preservation.preserveAt."/persistent".users.${config.username}.files = [
+      ".local/share/fish/fish_history"
+    ];
+
+    systemd.tmpfiles.settings."50-user-fish" = lib.mkIf config.preservation.enable {
+      "/home/${config.username}/.config/fish".d = {
+        user = config.username;
+        group = "users";
+        mode = "0755";
+      };
+    };
+
+    security.sudo.extraConfig = ''
+      Defaults lecture = never
+    '';
   };
 
   flake.modules.homeManager.cli = { pkgs, config, ... }: {
@@ -51,4 +67,5 @@
         starship init fish | source
       '';
     };    
-  };}
+  };
+}

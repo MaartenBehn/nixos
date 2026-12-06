@@ -1,5 +1,5 @@
 {
-  flake.modules.nixos.apps-minimal = {
+  flake.modules.nixos.apps-minimal = { config, lib, ... }: {
 
     # TODO move to home manager as soon as it become avaliable
     xdg.terminal-exec = {
@@ -8,6 +8,14 @@
         default = [
           "kitty.desktop"
         ];
+      };
+    };
+
+    systemd.tmpfiles.settings."50-user-kitty" = lib.mkIf config.preservation.enable {
+      "/home/${config.username}/.config/kitty".d = {
+        user = config.username;
+        group = "users";
+        mode = "0755";
       };
     };
   };

@@ -1,5 +1,5 @@
 {
-  flake.modules.nixos.hyprland = { pkgs, ... }: {
+  flake.modules.nixos.hyprland = { pkgs, config, ... }: {
     # Audio
     #services.pulseaudio.enable = false;
 
@@ -19,5 +19,9 @@
     };
     #hardware.alsa.enablePersistence = true;
     environment.systemPackages = with pkgs; [ pulseaudioFull ];
+
+    preservation.preserveAt."/persistent".users.${config.username}.directories = [
+      ".local/state/wireplumber"
+    ];
   };
 }

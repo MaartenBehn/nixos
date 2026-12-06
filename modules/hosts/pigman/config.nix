@@ -3,15 +3,16 @@
     modules = [
       "core"
       "pigman"
-      "preservation"
-      "networking"
-      "networking_vpn"
       "cli"
+      "networking"
+      "fix_tpm2" 
+      "networking_vpn"
       "nvidia"
       "server_base"
       "server_ssh"
       #"server_ollama"
-      "fix_tpm2" 
+      "hyprland"
+      "apps-minimal"
     ];
 
     local_ip = "192.168.0.8";
@@ -24,5 +25,13 @@
       supportedFeatures = [ "kvm" "nixos-test" "big-parallel" "nvidia-gpu" ];
       cores = 12;
     };
+  };
+
+  flake.modules.nixos.pigman = {
+    preservation.enable = true;
+  };
+
+  flake.modules.homeManager.pigman = {
+    home.sessionVariables.terminal = "kitty";
   };
 }

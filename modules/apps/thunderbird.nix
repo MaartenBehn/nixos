@@ -145,5 +145,11 @@
             }) (builtins.attrValues config.accounts.calendar.accounts);
         in builtins.foldl' lib.recursiveUpdate { } cal;
     };
+
+  flake.modules.nixos.apps = { config, ... }: {
+    preservation.preserveAt."/persistent".users.${config.username}.directories = [
+      ".thunderbird"
+    ];
+  };
 }
 
