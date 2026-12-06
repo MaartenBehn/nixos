@@ -188,16 +188,13 @@
 
     sops.age.keyFile = lib.mkForce "/persistent/var/lib/sops-nix/key.txt";
 
-    preservation.preserveAt."/persistent" = {
-      users.${config.username} = {
-        directories = [
-          {
-            directory = ".ssh";
-            mode = "0700";
-          }
-        ];
+    systemd.tmpfiles.settings."50-user-ssh" = {
+      "/home/${config.username}/.ssh".d = {
+        user = config.username;
+        group = "users";
+        mode = "0700";
       };
-    };
+    };  
   };
 
   flake.modules.homeManager.pigman = {
