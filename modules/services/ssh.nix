@@ -54,4 +54,14 @@ in {
       };
     }; 
   };
+
+  flake.modules.nixos.preservation = { config, ... }: {
+    systemd.tmpfiles.settings."50-user-ssh" = {
+      "/home/${config.username}/.ssh".d = {
+        user = config.username;
+        group = "users";
+        mode = "0700";
+      };
+    };  
+  };
 }

@@ -1,10 +1,12 @@
 { inputs, ... }: {
-  flake.modules.nixos.core = { config, ... }: {
+  flake.modules.nixos.preservation = { config, lib, ... }: {
     imports = [
        inputs.preservation.nixosModules.default
     ];
 
     preservation = {
+      enable = true;
+
       preserveAt."/persistent" = {
         directories = [
           "/var/log"

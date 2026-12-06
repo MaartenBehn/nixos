@@ -97,7 +97,7 @@
     local_ip = "192.168.0.30";
     build = {
       remote_worker = false;
-      maxJobs = 1;
+      maxJobs = 10;
       speedFactor = 3;
       supportedFeatures = [ "kvm" "nixos-test" "big-parallel" ];
       cores = 16;
