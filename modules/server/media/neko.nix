@@ -1,4 +1,13 @@
 {
+  /*
+  flake-file.inputs = {
+    neko = {
+      url = "github:MaartenBehn/neko";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+  };
+  */
+
   flake.modules.nixos.server = { config, lib, pkgs, ... }: {
     services.coturn = {
       enable = true;

@@ -1,4 +1,10 @@
 { inputs, ... }: {
+  flake-file.inputs.audiomuse = { 
+    url = "path:/home/stroby/dev/audiomuse-ai-nix";
+    #url = "github:MaartenBehn/audiomuse-ai-nix";
+    inputs.nixpkgs.follows = "nixpkgs";
+  };
+
   my.secrets.server = {
     "jellyfin_user_id" = {
       bitwarden = { name = "Jellyfin"; field = "user_id"; };

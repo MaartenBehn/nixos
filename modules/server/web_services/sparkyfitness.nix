@@ -1,4 +1,9 @@
 { inputs, ... }: {
+  flake-file.inputs.sparkyfitness = { 
+    url = "github:CodeWithCJ/SparkyFitness";
+    inputs.nixpkgs.follows = "nixpkgs";
+  };
+
   my.secrets.server = {
     "sparkyfitness_db_password" = { 
       bitwarden = { name = "sparkyfitness"; field = "db_password"; };

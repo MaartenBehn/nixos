@@ -33,10 +33,12 @@
           };
         }; 
 
-        pkgs-2505 = import inputs.nixpkgs-2505 {
-          inherit (options) system;
-          config.allowUnfree = true;
-        };
+        # for nvtop.nix
+        #pkgs-2505 = import inputs.nixpkgs-2505 {
+        #  inherit (options) system;
+        #  config.allowUnfree = true;
+        #};
+
         pkgs-unstable = import inputs.nixpkgs-unstable {
           inherit (options) system;
           config.allowUnfree = true;
@@ -45,7 +47,7 @@
         args = { 
           inherit (options) system;
           inherit inputs;
-          inherit pkgs-2505;
+          #inherit pkgs-2505;
           inherit pkgs-unstable;
         };
       in

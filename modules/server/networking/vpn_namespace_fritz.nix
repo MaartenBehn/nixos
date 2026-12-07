@@ -1,4 +1,6 @@
 {
+  flake-file.inputs.vpn-confinement.url = "github:Maroka-chan/VPN-Confinement";
+
   my.secrets.server= {
     "wireguard_fritz_behns_borg_asus_private_key" = { 
       bitwarden = { name = "Wireguard Fritz Behns Borg Asus"; field = "private_key"; };

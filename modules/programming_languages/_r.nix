@@ -1,5 +1,4 @@
 {
-  /*
   flake.modules.homeManager.code = { pkgs, ... }: 
     let
       R-with-packages = pkgs.rWrapper.override{ packages = with pkgs.rPackages; [ ]; };
@@ -11,5 +10,4 @@
         RStudio-with-packages
       ];
     };
-  */
 }

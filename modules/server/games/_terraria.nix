@@ -1,5 +1,4 @@
 {
-  /*
   flake.modules.nixos.server = {config, lib, pkgs, ...}: let 
 
     dataDir = "/var/lib/terraria";
@@ -111,5 +110,4 @@
     # 	dataDir
     #];
   };
-  */
 }

@@ -1,4 +1,6 @@
 {
+  flake-file.inputs.vpn-confinement.url = "github:Maroka-chan/VPN-Confinement";
+
   my.secrets.server."wireguard_mullvad_asus_private_key" = { 
     bitwarden = { name = "Wireguard Mullvad Asus"; field = "private_key"; };
     owner = "root"; 

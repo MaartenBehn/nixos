@@ -1,4 +1,15 @@
 {
+  /*
+  flake-file.inputs = {
+    hyprland.url = "github:hyprwm/Hyprland";
+
+    hyprland-plugins = {
+      url = "github:hyprwm/hyprland-plugins";
+      inputs.hyprland.follows = "hyprland";
+    };
+  };
+  */
+
   flake.modules.nixos.hyprland = { config, lib, ... }: {
     programs.hyprland = {
       enable = true;

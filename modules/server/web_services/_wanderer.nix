@@ -1,4 +1,6 @@
 { inputs, ... }: {
+  flake-file.inputs.nixpkgs-wanderer.url = "github:charludo/nixpkgs/init-wanderer";
+
   my.secrets.server = {
     "meili_master_key" = { 
       bitwarden = { name = "Melisearch"; field = "Master Key"; };

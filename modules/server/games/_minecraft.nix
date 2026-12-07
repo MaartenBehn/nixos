@@ -1,5 +1,11 @@
 {
-  /*
+  flake-file.inputs = {
+    nix-minecraft = {
+      url = "github:Infinidoge/nix-minecraft";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+  };
+
   flake.modules.nixos.server = { pkgs, lib, inputs, ... }:
   {
     # https://github.com/Infinidoge/nix-minecraft?tab=readme-ov-file
@@ -95,5 +101,4 @@
       };
     };
   };
-  */
 }
