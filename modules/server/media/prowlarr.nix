@@ -19,7 +19,7 @@
       ];
     };
 
-    web_services."prowlarr" = {
+    my.web_services."prowlarr" = {
       domains = "local";
       root = {
         proxyPass = "http://192.168.15.1:9696/"; 

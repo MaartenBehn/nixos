@@ -21,7 +21,7 @@
       ];
     };
 
-    web_services."whisparr" = {
+    my.web_services."whisparr" = {
       domains = "local";
       root = {
         proxyPass = "http://192.168.15.1:6969/"; 

@@ -12,13 +12,13 @@ in {
         domain-needed = true;
         bogus-priv = true;
 
-        local = [ "/${config.domains.public}/" ];
+        local = [ "/${config.my.domains.public}/" ];
         address = lib.flatten (map (domain: [ 
           "/${domain}/10.1.0.2" 
           "/${domain}/10.2.0.1" 
           "/${domain}/fd00:11::2" 
           "/${domain}/fd00:12::1" 
-        ]) [ config.domains.public ]);
+        ]) [ config.my.domains.public ]);
       };
     };
   };
@@ -27,7 +27,7 @@ in {
     services.dnsmasq = {
       enable = true;
       settings = let
-        all_domains = lib.filter (d: d != null) [ config.domains.public config.domains.local ];
+        all_domains = lib.filter (d: d != null) [ config.my.domains.public config.my.domains.local ];
         asus_public = lib.filter (d: d != null) [ global_config.my.hosts.asus.domains.public ];
       in {
         interface = [ "local_wg" ];
@@ -38,7 +38,7 @@ in {
         bogus-priv = true;
 
         # Don't forward any of the local domains to upstream DNS
-        local = lib.optional (config.domains.local != null) "/${config.domains.local}/";
+        local = lib.optional (config.my.domains.local != null) "/${config.my.domains.local}/";
 
         address = lib.flatten (map (domain: [ 
           "/.${domain}/10.2.0.1" 

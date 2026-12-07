@@ -8,7 +8,7 @@
       };
     };
 
-    web_services."ntfy" = {
+    my.web_services."ntfy" = {
       domains = "all";
       root = {
         proxyPass = "http://127.0.0.1:8090/"; 

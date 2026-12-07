@@ -7,7 +7,7 @@
       settings = {
         WebService = {
           AllowUnencrypted = true;
-          Origins = lib.mkForce "https://health.${config.domains.local}";
+          Origins = lib.mkForce "https://health.${config.my.domains.local}";
         };
       };
       plugins = [ 
@@ -19,7 +19,7 @@
     };
 
 
-    web_services."health" = {
+    my.web_services."health" = {
       domains = "local";
       root = {
         proxyPass = "http://127.0.0.1:9090/";

@@ -11,6 +11,6 @@
       after = [ "network.target" ];
     };
 
-    web_services."files".root.proxyPass = "http://127.0.0.1:8089/"; 
+    my.web_services."files".root.proxyPass = "http://127.0.0.1:8089/"; 
   };
 }

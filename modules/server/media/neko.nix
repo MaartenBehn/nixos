@@ -21,7 +21,7 @@
       extraConfig = ''
         user=nekouser:nekopass
         listening-ip=192.168.15.5
-        listening-ip=${config.local_ip}
+        listening-ip=${config.my.local_ip}
         listening-ip=10.1.0.2
         listening-ip=10.2.0.1
       '';
@@ -44,7 +44,7 @@
         NEKO_SERVER_BIND = "192.168.15.1:8044";
         NEKO_SERVER_PROXY = "true";
         NEKO_WEBRTC_ICESERVERS_FRONTEND = builtins.toJSON [
-          { urls = [ "turn:${config.local_ip}:3478" ]; username = "nekouser"; credential = "nekopass"; }
+          { urls = [ "turn:${config.my.local_ip}:3478" ]; username = "nekouser"; credential = "nekopass"; }
           { urls = [ "turn:10.1.0.2:3478" ]; username = "nekouser"; credential = "nekopass"; }
           { urls = [ "turn:10.2.0.1:3478" ]; username = "nekouser"; credential = "nekopass"; }
         ];
@@ -79,7 +79,7 @@
       ] ++ (lib.range 52000 52100 |> map (p: { from = p; to = p; protocol = "udp"; }));
     };
 
-    web_services."neko" = {
+    my.web_services."neko" = {
       domains = "local";
       root = {
         proxyPass = "http://192.168.15.1:8044/";
@@ -116,7 +116,7 @@
       ];
     };
 
-    web_services."neko-public" = {
+    my.web_services."neko-public" = {
       domains = "local";
       root = {
         proxyPass = "http://127.0.0.1:8045/";

@@ -93,7 +93,7 @@
       };
 
       https = true;
-      host = "git.${config.domains.public}";
+      host = "git.${config.my.domains.public}";
       port = 443;
       user = "gitlab";
       group = "gitlab";
@@ -127,7 +127,7 @@
       };
     };
 
-    web_services."git" = {
+    my.web_services."git" = {
       domains = "public";
       root = {
         proxyPass = "http://unix:/run/gitlab/gitlab-workhorse.socket"; 

@@ -1,7 +1,7 @@
 { inputs, ... }: {
   flake-file.inputs.audiomuse = { 
-    url = "path:/home/stroby/dev/audiomuse-ai-nix";
-    #url = "github:MaartenBehn/audiomuse-ai-nix";
+    #url = "path:/home/stroby/dev/audiomuse-ai-nix";
+    url = "github:MaartenBehn/audiomuse-ai-nix";
     inputs.nixpkgs.follows = "nixpkgs";
   };
 
@@ -19,7 +19,7 @@
 
   flake.modules.nixos.server = { pkgs, config, ... }: let
     audiomuse-pkgs = import inputs.nixpkgs-unstable {
-          system = config.system_type;
+          system = config.my.system_type;
           overlays = [ inputs.audiomuse.overlays.cpu ];
           config.allowUnsupportedSystem = true;
         }; 
@@ -68,7 +68,7 @@
     };
     systemd.services.audiomuse-ai.serviceConfig.SupplementaryGroups = [ "media" ];
 
-    web_services = {
+    my.web_services = {
       "audiomuse" = {
         domains = "local";
         root = {

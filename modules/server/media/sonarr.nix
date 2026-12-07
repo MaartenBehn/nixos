@@ -21,7 +21,7 @@
       ];
     };
 
-    web_services."sonarr" = {
+    my.web_services."sonarr" = {
       domains = "local";
       root = {
         proxyPass = "http://192.168.15.1:8989/"; 

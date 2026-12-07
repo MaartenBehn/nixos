@@ -5,16 +5,16 @@
   };
 
   flake.modules.nixos.server = { config, lib, pkgs, ... }: 
-    lib.mkIf (config.domains.public != null) (let 
-      all_domains = lib.filter (d: d != null) [ config.domains.public config.domains.local ];
+    lib.mkIf (config.my.domains.public != null) (let 
+      all_domains = lib.filter (d: d != null) [ config.my.domains.public config.my.domains.local ];
       wildcard_domains = map (d: "*.${d}") all_domains;
     in {
       security.acme = {
         acceptTerms = true;
         defaults.email = "maarten.behn@gmail.com";
 
-        certs.${config.domains.public} = {
-          domain = config.domains.public;
+        certs.${config.my.domains.public} = {
+          domain = config.my.domains.public;
           extraDomainNames = wildcard_domains;
           dnsProvider = "cloudflare";
           environmentFile = config.sops.templates."acme.env".path;

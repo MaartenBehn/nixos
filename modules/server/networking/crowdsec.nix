@@ -50,7 +50,7 @@
       };
     };
 
-    web_services."crowdsec" = {
+    my.web_services."crowdsec" = {
       domains = "local";
       root = {
         proxyPass = "http://127.0.0.1:8086/"; 

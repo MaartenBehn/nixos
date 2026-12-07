@@ -1,5 +1,5 @@
 { config, ... }: let 
-  version = config.version; 
+  version = config.my.version; 
 in {
   flake.modules.nixos.server = { lib, pkgs, config, ... }: let
     cache-dir = "/var/lib/beets";

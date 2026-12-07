@@ -158,7 +158,7 @@
       };
     };
    
-    web_services."home" = {
+    my.web_services."home" = {
       domains = "local";
       root = {
         proxyPass = "http://127.0.0.1:8123/";

@@ -31,7 +31,7 @@
     # Client Discovery (7359/UDP): Allows clients to discover Jellyfin on the local network. A broadcast message to this port will return detailed information about your server that includes name, ip-address and ID.
     networking.firewall.allowedUDPPorts = [ 7359 ];
 
-    web_services."media" = {
+    my.web_services."media" = {
       domains = "all";
       root = {
         proxyPass = "http://127.0.0.1:8096/";

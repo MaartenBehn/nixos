@@ -33,7 +33,7 @@ full topic: %prefix%/%topic%/
       allowedTCPPorts = [ 1883 ];
     };
 
-    web_services."mqtt" = {
+    my.web_services."mqtt" = {
       domains = "local";
       root = {
         proxyPass = "http://127.0.0.1:1883/";

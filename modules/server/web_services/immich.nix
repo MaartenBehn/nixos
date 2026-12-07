@@ -45,7 +45,7 @@
     users.users.immich.extraGroups = [ "video" "render" ];
     hardware.graphics.enable = true;
 
-    web_services."immich" = {
+    my.web_services."immich" = {
       domains = "all";
       root = {
         proxyPass = "http://[::1]:${toString config.services.immich.port}";

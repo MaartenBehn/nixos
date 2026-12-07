@@ -41,7 +41,7 @@
       ];
     };
 
-    web_services = {
+    my.web_services = {
       "jackett" = {
         domains = "local";
         root = {

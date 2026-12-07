@@ -11,7 +11,7 @@
 
   flake.modules.nixos.server = { config, options, pkgs, ... }: 
     let 
-      main_domain = "mail.${config.domains.public}";
+      main_domain = "mail.${config.my.domains.public}";
     in {
 
       users.users.maddy.extraGroups = [ "acme" ];
@@ -30,8 +30,8 @@
         tls = {
           loader = "file";
           certificates = [{
-            keyPath = "/var/lib/acme/${config.domains.public}/key.pem";
-            certPath = "/var/lib/acme/${config.domains.public}/fullchain.pem";
+            keyPath = "/var/lib/acme/${config.my.domains.public}/key.pem";
+            certPath = "/var/lib/acme/${config.my.domains.public}/fullchain.pem";
           }];
         };
 
@@ -87,7 +87,7 @@
         enable = true;
         settings = {
           service_addr = ":1323";
-          domain = "autoconfig.${config.domains.public}";
+          domain = "autoconfig.${config.my.domains.public}";
           imap = {
             server = main_domain;
             port = 993;
@@ -99,7 +99,7 @@
         };
       };
 
-      web_services."autoconfig" = {
+      my.web_services."autoconfig" = {
         domains = "public";
         root = {
           proxyPass = "http://127.0.0.1:1323";

@@ -51,12 +51,12 @@ in {
         enable = true;
         package = pkgs-unstable.homepage-dashboard;
         listenPort = 8085;
-        allowedHosts = "main.${config.domains.local},127.0.0.1:8085";
+        allowedHosts = "main.${config.my.domains.local},127.0.0.1:8085";
 
         settings = {
           title = "Stroby's Home Server";
           background = {
-            image = "http://main.${config.domains.local}/wallpapers/forest_road.jpg";
+            image = "http://main.${config.my.domains.local}/wallpapers/forest_road.jpg";
             #blur = "sm";
           };
           cardBlur = "xs";
@@ -71,13 +71,13 @@ in {
             Media = [
               {
                 Jellyfin = {
-                  href = "https://media.${config.domains.public}/";
+                  href = "https://media.${config.my.domains.public}/";
                   description = "Media Server";
 
-                  icon = "https://main.${config.domains.local}/icons/jellyfin.svg";
+                  icon = "https://main.${config.my.domains.local}/icons/jellyfin.svg";
                   widget = {
                     type = "jellyfin";
-                    url = "https://media.${config.domains.public}/";
+                    url = "https://media.${config.my.domains.public}/";
                     key = "{{${to_var "jellyfin_homepage_key"}}}";
                     version = 2;
                     enableBlocks = true;
@@ -91,12 +91,12 @@ in {
               }
               {
                 Navidome = {
-                  href = "https://navidome.${config.domains.local}/";
+                  href = "https://navidome.${config.my.domains.local}/";
                   description = "Music Media Server";
-                  icon = "https://main.${config.domains.local}/icons/jellyseerr.png";
+                  icon = "https://main.${config.my.domains.local}/icons/jellyseerr.png";
                   widget = {
                     type = "navidome";
-                    url = "https://navidome.${config.domains.local}/";
+                    url = "https://navidome.${config.my.domains.local}/";
                     user = "stroby";
                     token = "{{${to_var "navidome_homepage_key"}}}";
                     salt = "{{${to_var "navidome_homepage_salt"}}}";
@@ -105,24 +105,24 @@ in {
               }
               {
                 Jellyseerr = {
-                  href = "https://seerr.${config.domains.local}/";
+                  href = "https://seerr.${config.my.domains.local}/";
                   description = "Media Requester";
-                  icon = "https://main.${config.domains.local}/icons/jellyseerr.png";
+                  icon = "https://main.${config.my.domains.local}/icons/jellyseerr.png";
                   widget = {
                     type = "jellyseerr";
-                    url = "https://seerr.${config.domains.local}/";
+                    url = "https://seerr.${config.my.domains.local}/";
                     key = "{{${to_var "seer_key"}}}";
                   };
                 };
               }
               {
                 Qbittorrent = {
-                  href = "https://qbittorrent.${config.domains.local}/";
+                  href = "https://qbittorrent.${config.my.domains.local}/";
                   description = "Torrent Downloader";
-                  icon = "https://main.${config.domains.local}/icons/qbittorrent.svg";
+                  icon = "https://main.${config.my.domains.local}/icons/qbittorrent.svg";
                   widget = {
                     type = "qbittorrent";
-                    url = "https://qbittorrent.${config.domains.local}/";
+                    url = "https://qbittorrent.${config.my.domains.local}/";
                     username = "{{${to_var "qbittorrent_username"}}}";
                     password = "{{${to_var "qbittorrent_password"}}}";
                     enableLeechProgress = true;
@@ -131,48 +131,48 @@ in {
               }
               {
                 Slskd = {
-                  href = "https://slskd.${config.domains.local}/";
+                  href = "https://slskd.${config.my.domains.local}/";
                   description = "Usenet Downloader";
-                  icon = "https://main.${config.domains.local}/icons/slskd.ico";
+                  icon = "https://main.${config.my.domains.local}/icons/slskd.ico";
                   widget = {
                     type = "slskd";
-                    url = "https://slskd.${config.domains.local}/";
+                    url = "https://slskd.${config.my.domains.local}/";
                     key = "{{${to_var "slskd_key"}}}";
                   };
                 };
               }
               {
                 Prowlarr = {
-                  href = "https://prowlarr.${config.domains.local}/";
+                  href = "https://prowlarr.${config.my.domains.local}/";
                   description = "Indexer Manager";
-                  icon = "https://main.${config.domains.local}/icons/prowlarr.svg";
+                  icon = "https://main.${config.my.domains.local}/icons/prowlarr.svg";
                   widget = {
                     type = "prowlarr";
-                    url = "https://prowlarr.${config.domains.local}/";
+                    url = "https://prowlarr.${config.my.domains.local}/";
                     key = "{{${to_var "prowlarr_key"}}}";
                   };
                 };
               }
               {
                 Sonarr = {
-                  href = "https://sonarr.${config.domains.local}/";
+                  href = "https://sonarr.${config.my.domains.local}/";
                   description = "Show Search Engine";
-                  icon = "https://main.${config.domains.local}/icons/sonarr.svg";
+                  icon = "https://main.${config.my.domains.local}/icons/sonarr.svg";
                   widget = {
                     type = "sonarr";
-                    url = "https://sonarr.${config.domains.local}/";
+                    url = "https://sonarr.${config.my.domains.local}/";
                     key = "{{${to_var "sonarr_key"}}}";
                   };
                 };
               }
               {
                 Radarr = {
-                  href = "https://radarr.${config.domains.local}/";
+                  href = "https://radarr.${config.my.domains.local}/";
                   description = "Movie Search Engine";
-                  icon = "https://main.${config.domains.local}/icons/radarr.svg";
+                  icon = "https://main.${config.my.domains.local}/icons/radarr.svg";
                   widget = {
                     type = "radarr";
-                    url = "https://radarr.${config.domains.local}/";
+                    url = "https://radarr.${config.my.domains.local}/";
                     key = "{{${to_var "radarr_key"}}}";
                     enableQueue = true;
                   };
@@ -180,28 +180,28 @@ in {
               }
               {
                 Lidarr = {
-                  href = "https://lidarr.${config.domains.local}/";
+                  href = "https://lidarr.${config.my.domains.local}/";
                   description = "Music Search Engine";
-                  icon = "https://main.${config.domains.local}/icons/lidarr.svg";
+                  icon = "https://main.${config.my.domains.local}/icons/lidarr.svg";
                   widget = {
                     type = "lidarr";
-                    url = "https://lidarr.${config.domains.local}/";
+                    url = "https://lidarr.${config.my.domains.local}/";
                     key = "{{${to_var "lidarr_key"}}}";
                   };
                 };
               }
               {
                 Whisparr = {
-                  href = "https://whisparr.${config.domains.local}/";
+                  href = "https://whisparr.${config.my.domains.local}/";
                   description = "Adult Search Engine";
-                  icon = "https://main.${config.domains.local}/icons/whisparr.svg";
+                  icon = "https://main.${config.my.domains.local}/icons/whisparr.svg";
                 };
               }
               {
                 AudioMuse = {
-                  href = "https://audiomuse.${config.domains.local}/";
+                  href = "https://audiomuse.${config.my.domains.local}/";
                   description = "Music Embedding Engine";
-                  icon = "https://main.${config.domains.local}/icons/audiomuse.png";
+                  icon = "https://main.${config.my.domains.local}/icons/audiomuse.png";
                 };
               }
             ];
@@ -210,26 +210,26 @@ in {
             Home = [
               {
                 Vaultwarden = {
-                  href = "https://vaultwarden.${config.domains.public}";
+                  href = "https://vaultwarden.${config.my.domains.public}";
                   description = "Password Manager";
-                  icon = "https://main.${config.domains.local}/icons/vaultwarden.svg";
+                  icon = "https://main.${config.my.domains.local}/icons/vaultwarden.svg";
                 };
               }
               {
                 Baikal = {
-                  href = "https://baikal.${config.domains.public}";
+                  href = "https://baikal.${config.my.domains.public}";
                   description = "Caldav Server";
-                  icon = "https://main.${config.domains.local}/icons/baikal.svg";
+                  icon = "https://main.${config.my.domains.local}/icons/baikal.svg";
                 };
               }
               {
                 Gitlab = {
-                  href = "https://git.${config.domains.public}/";
+                  href = "https://git.${config.my.domains.public}/";
                   description = "Git Remote";
-                  icon = "https://main.${config.domains.local}/icons/gitlab.svg";
+                  icon = "https://main.${config.my.domains.local}/icons/gitlab.svg";
                   widget = {
                     type = "gitlab";
-                    url = "https://git.${config.domains.public}/";
+                    url = "https://git.${config.my.domains.public}/";
                     user_id = "3";
                     key = "{{${to_var "gitlab_key"}}}";
                   };
@@ -237,12 +237,12 @@ in {
               }
               {
                 Immich = {
-                  href = "https://immich.${config.domains.public}/";
+                  href = "https://immich.${config.my.domains.public}/";
                   description = "Fotos";
-                  icon = "https://main.${config.domains.local}/icons/immich.ico";
+                  icon = "https://main.${config.my.domains.local}/icons/immich.ico";
                   widget = {
                     type = "immich";
-                    url = "https://immich.${config.domains.public}/";
+                    url = "https://immich.${config.my.domains.public}/";
                     key = "{{${to_var "immich_key"}}}";
                     version = 2;
                   };
@@ -250,31 +250,31 @@ in {
               }
               {
                 "Actual Budget" = {
-                  href = "https://budget.${config.domains.public}";
+                  href = "https://budget.${config.my.domains.public}";
                   description = "Budgeting App";
-                  icon = "https://main.${config.domains.local}/icons/actualbudget.svg";
+                  icon = "https://main.${config.my.domains.local}/icons/actualbudget.svg";
                 };
               }
               {
                 Fitness = {
-                  href = "https://fitness.${config.domains.public}/";
+                  href = "https://fitness.${config.my.domains.public}/";
                   description = "Fitness and Nutrition Tracker";
-                  icon = "https://main.${config.domains.local}/icons/sparkyfitness.webp";
+                  icon = "https://main.${config.my.domains.local}/icons/sparkyfitness.webp";
                   widget = {
                     type = "sparkyfitness";
-                    url = "https://fitness.${config.domains.public}/";
+                    url = "https://fitness.${config.my.domains.public}/";
                     key = "{{${to_var "sparkyfitness_key"}}}";
                   };
                 }; 
               }
               {
                 HomeAssistant = {
-                  href = "https://home.${config.domains.local}/";
+                  href = "https://home.${config.my.domains.local}/";
                   description = "Smart Home";
-                  icon = "https://main.${config.domains.local}/icons/homeassistant.svg";
+                  icon = "https://main.${config.my.domains.local}/icons/homeassistant.svg";
                   widget = {
                     type = "homeassistant";
-                    url = "https://home.${config.domains.local}/";
+                    url = "https://home.${config.my.domains.local}/";
                     key = "{{${to_var "home_assistant_key"}}}";
                     custom = [
                       {
@@ -291,9 +291,9 @@ in {
               }
               {
                 ntfy = {
-                  href = "https://ntfy.${config.domains.public}";
+                  href = "https://ntfy.${config.my.domains.public}";
                   description = "Notification Server";
-                  icon = "https://main.${config.domains.local}/icons/ntfy.svg";
+                  icon = "https://main.${config.my.domains.local}/icons/ntfy.svg";
                 };
               }
             ];
@@ -302,30 +302,30 @@ in {
             Data = [
               {
                 Notes = {
-                  href = "https://notes.${config.domains.public}";
+                  href = "https://notes.${config.my.domains.public}";
                   description = "Uni Notes";
-                  icon = "https://main.${config.domains.local}/icons/obsidian.svg";
+                  icon = "https://main.${config.my.domains.local}/icons/obsidian.svg";
                 };
               }
               {
                 FileBrowser = {
                   href = "https://files.stroby.org";
                   description = "Server Files";
-                  icon = "https://main.${config.domains.local}/icons/filebrowser.png";
+                  icon = "https://main.${config.my.domains.local}/icons/filebrowser.png";
                 };
               }
               {
                 Syncthing = {
-                  href = "https://syncthing.${config.domains.local}/";
+                  href = "https://syncthing.${config.my.domains.local}/";
                   description = "Notes syncing";
-                  icon = "https://main.${config.domains.local}/icons/syncthing.svg";
+                  icon = "https://main.${config.my.domains.local}/icons/syncthing.svg";
                 };
               }
               {
                 NextCloud = {
                   href = "https://cloud.stroby.org/";
                   description = "Cloude Storage";
-                  icon = "https://main.${config.domains.local}/icons/nextcloud.svg";
+                  icon = "https://main.${config.my.domains.local}/icons/nextcloud.svg";
                 };
               }
             ];
@@ -362,7 +362,7 @@ in {
         customCSS = "";
       };
 
-      web_services."main" = {
+      my.web_services."main" = {
         domains = "local";
         root = {
           proxyPass = "http://127.0.0.1:8085/"; 

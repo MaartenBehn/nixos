@@ -39,7 +39,7 @@
       serviceConfig.User = config.my.username;
     };
 
-    web_services."qbittorrent" = {
+    my.web_services."qbittorrent" = {
       domains = "local";
       root = {
         proxyPass = "http://192.168.15.1:8083/"; 

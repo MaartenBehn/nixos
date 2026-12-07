@@ -21,7 +21,7 @@
       ];
     };
 
-    web_services."radarr" = {
+    my.web_services."radarr" = {
       domains = "local";
       root = {
         proxyPass = "http://192.168.15.1:7878/"; 

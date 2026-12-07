@@ -27,7 +27,7 @@
     };
 
     
-    web_services.stats = {
+    my.web_services.stats = {
       domains = "local";
 
       root = {

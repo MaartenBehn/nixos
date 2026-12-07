@@ -46,7 +46,7 @@
       };
     };
 
-    web_services."ollama" = {
+    my.web_services."ollama" = {
       domains = "all";
       root = {
         proxyPass = "http://127.0.0.1:11434"; 
@@ -60,7 +60,7 @@
       };
     };
 
-    web_services."ai" = {
+    my.web_services."ai" = {
       domains = "all";
       root = {
         proxyPass = "http://127.0.0.1:8088/"; 

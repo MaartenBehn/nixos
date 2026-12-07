@@ -86,7 +86,7 @@
       };
       */
 
-      web_services."lidarr" = {
+      my.web_services."lidarr" = {
         domains = "local";
         root = {
           proxyPass = "http://127.0.0.1:8686/"; 

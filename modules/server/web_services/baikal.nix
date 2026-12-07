@@ -8,8 +8,8 @@
     # Overerride the nginx config from:
     # https://github.com/NixOS/nixpkgs/blob/nixos-unstable/nixos/modules/services/web-apps/baikal.nix
     # 
-    services.nginx.virtualHosts."baikal.${config.domains.public}" = {
-      useACMEHost = config.domains.public;
+    services.nginx.virtualHosts."baikal.${config.my.domains.public}" = {
+      useACMEHost = config.my.domains.public;
       forceSSL = true;
       listenAddresses = [ "0.0.0.0" "10.1.0.2" "10.2.0.1" "[::]" "[fd00:11::2]" "[fd00:12::1]" ];
       root = "${config.services.baikal.package}/share/php/baikal/html";
@@ -36,7 +36,7 @@
       };
 
       serverAliases = [
-        "www.baikal.${config.domains.public}"
+        "www.baikal.${config.my.domains.public}"
       ];
     };
   };

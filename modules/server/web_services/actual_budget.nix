@@ -118,7 +118,7 @@
 
       systemd.services = systemd_services;
 
-      web_services."budget" = {
+      my.web_services."budget" = {
         domains = "public";
         root = {
           proxyPass = "http://127.0.0.1:5006/";

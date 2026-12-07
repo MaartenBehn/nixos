@@ -27,7 +27,7 @@
 
     users.groups.notes.members = [ "syncthing" ];
 
-    web_services."syncthing" = {
+    my.web_services."syncthing" = {
       domains = "local";
       root = {
         proxyPass = "http://127.0.0.1:8384/"; 

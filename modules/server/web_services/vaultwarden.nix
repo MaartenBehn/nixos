@@ -78,7 +78,7 @@
       "Z /var/local/vaultwarden/backup 0750 vaultwarden vaultwarden - -"
     ];
 
-    web_services."vaultwarden" = {
+    my.web_services."vaultwarden" = {
       domains = "all";
       root = {
         proxyPass = "http://127.0.0.1:${toString config.services.vaultwarden.config.ROCKET_PORT}";

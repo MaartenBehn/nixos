@@ -363,7 +363,7 @@ layout:
       serviceConfig.User = "obsidian_export";
     };
 
-    web_services."notes" = {
+    my.web_services."notes" = {
       domains = "all";
       root = {
         root = "/srv/obsidian_export/quartz/public";

@@ -19,7 +19,7 @@
       ];
     };
 
-    web_services."flaresolverr" = {
+    my.web_services."flaresolverr" = {
       domains = "local";
       root = {
         proxyPass = "http://192.168.15.1:8191/"; 

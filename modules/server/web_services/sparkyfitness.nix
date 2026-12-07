@@ -42,18 +42,18 @@
 
     services.sparkyfitness = {
       enable = true;
-      frontendUrl = "https://fitness.${config.domains.public}";
+      frontendUrl = "https://fitness.${config.my.domains.public}";
       environmentFile = config.sops.templates."sparkyfitness.env".path;
       port = 8002;
       database.package = pkgs.postgresql_17;
       nginx = {
         enable = true;
-        virtualHost = "fitness.${config.domains.public}";
+        virtualHost = "fitness.${config.my.domains.public}";
       };
     };
 
-    services.nginx.virtualHosts."fitness.${config.domains.public}" = {
-      useACMEHost = config.domains.public;
+    services.nginx.virtualHosts."fitness.${config.my.domains.public}" = {
+      useACMEHost = config.my.domains.public;
       forceSSL = true;
       listenAddresses = [ "0.0.0.0" "10.1.0.2" "10.2.0.1" "[::]" "[fd00:11::2]" "[fd00:12::1]" ];
 

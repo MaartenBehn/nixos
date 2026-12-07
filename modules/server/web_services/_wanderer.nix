@@ -61,7 +61,7 @@
       };
     };
 
-    web_services."wanderer" = {
+    my.web_services."wanderer" = {
       domains = "all";
       root = {
         proxyPass = "http://127.0.0.1:${toString config.services.wanderer.port}";
@@ -69,7 +69,7 @@
       };
     };
 
-    web_services."wanderer-db" = {
+    my.web_services."wanderer-db" = {
       domains = "local";
       root = {
         proxyPass = "http://127.0.0.1:${toString config.services.wanderer.pocketbase.port}";

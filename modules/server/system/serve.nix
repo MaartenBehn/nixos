@@ -13,7 +13,7 @@
       port = 5000;
     }; 
 
-    web_services."cache" = {
+    my.web_services."cache" = {
       domains = "all";
       root = {
         proxyPass = "http://127.0.0.1:5000";

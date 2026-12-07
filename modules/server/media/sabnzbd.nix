@@ -10,7 +10,7 @@
         misc = {
           host = "0.0.0.0";
           port = 7979;
-          host_whitelist = "sabnzbd.${config.domains.local}";
+          host_whitelist = "sabnzbd.${config.my.domains.local}";
         }; 
       };
     };
@@ -31,7 +31,7 @@
       ];
     };
 
-    web_services."sabnzbd" = {
+    my.web_services."sabnzbd" = {
       domains = "local";
       root = {
         proxyPass = "http://192.168.15.1:7979/"; 

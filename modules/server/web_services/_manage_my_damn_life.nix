@@ -58,7 +58,7 @@
       serviceConfig.User = "mmdl";
     };
 
-    web_services."calendar" = {
+    my.web_services."calendar" = {
       domains = "all";
       root = {
         proxyPass = "http://127.0.0.1:3000/";

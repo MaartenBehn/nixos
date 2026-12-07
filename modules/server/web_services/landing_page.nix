@@ -1,7 +1,7 @@
 {
   flake.modules.nixos.server = { config, ... }: {
-    services.nginx.virtualHosts.${config.domains.public} = {
-      useACMEHost = config.domains.public;
+    services.nginx.virtualHosts.${config.my.domains.public} = {
+      useACMEHost = config.my.domains.public;
       forceSSL = true;
       listenAddresses = [ "0.0.0.0" "10.1.0.2" "10.2.0.1" "[::]" "[fd00:11::2]" "[fd00:12::1]" ];
       locations."= /" = {
@@ -17,7 +17,7 @@
       };
 
       serverAliases = [
-        "www.${config.domains.public}"
+        "www.${config.my.domains.public}"
       ];
     };
   };

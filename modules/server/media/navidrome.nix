@@ -53,7 +53,7 @@
 
     users.groups.media.members = [ "navidrome" ];
 
-    web_services."navidrome" = {
+    my.web_services."navidrome" = {
       domains = "all";
       root = {
         proxyPass = "http://127.0.0.1:4533/"; 
