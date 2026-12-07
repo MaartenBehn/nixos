@@ -13,9 +13,13 @@
     "whisparr_key" = { bitwarden = { name = "whisparr"; field = "key"; }; };
 
     "immich_key" = { bitwarden = { name = "Immich"; field = "key"; }; };
+    "gitlab_key" = { bitwarden = { name = "Gitlab Stroby"; field = "homepage_key"; }; };
 
     "home_assistant_key" = { bitwarden = { name = "Home Assistant"; field = "key"; }; }; 
     "sparkyfitness_key" = { bitwarden = { name = "sparkyfitness"; field = "key"; }; };
+    
+    "navidome_homepage_key" = { bitwarden = { name = "Navidome"; field = "navidome_homepage_key"; }; };
+    "navidome_homepage_salt" = { bitwarden = { name = "Navidome"; field = "navidome_homepage_salt"; }; };
   };
 
   to_var = (s: "HOMEPAGE_FILE_${lib.toUpper s}");
@@ -70,18 +74,32 @@ in {
                   href = "https://media.${config.domains.public}/";
                   description = "Media Server";
 
-                  # TODO: Create function for icon urls 
                   icon = "https://main.${config.domains.local}/icons/jellyfin.svg";
                   widget = {
                     type = "jellyfin";
                     url = "https://media.${config.domains.public}/";
                     key = "{{${to_var "jellyfin_homepage_key"}}}";
+                    version = 2;
                     enableBlocks = true;
                     enableNowPlaying = true;
                     enableUser = true;
                     enableMediaControl = true;
                     showEpisodeNumber = true;
                     expandOneStreamToTwoRows = true;
+                  };
+                };
+              }
+              {
+                Navidome = {
+                  href = "https://navidome.${config.domains.local}/";
+                  description = "Music Media Server";
+                  icon = "https://main.${config.domains.local}/icons/jellyseerr.png";
+                  widget = {
+                    type = "navidome";
+                    url = "https://navidome.${config.domains.local}/";
+                    user = "stroby";
+                    token = "{{${to_var "navidome_homepage_key"}}}";
+                    salt = "{{${to_var "navidome_homepage_salt"}}}";
                   };
                 };
               }
@@ -181,7 +199,7 @@ in {
               }
               {
                 AudioMuse = {
-                  href = "https://audio_muse.${config.domains.local}/";
+                  href = "https://audiomuse.${config.domains.local}/";
                   description = "Music Embedding Engine";
                   icon = "https://main.${config.domains.local}/icons/audiomuse.png";
                 };
@@ -190,6 +208,53 @@ in {
           }
           {
             Home = [
+              {
+                Vaultwarden = {
+                  href = "https://vaultwarden.${config.domains.public}";
+                  description = "Password Manager";
+                  icon = "https://main.${config.domains.local}/icons/vaultwarden.svg";
+                };
+              }
+              {
+                Baikal = {
+                  href = "https://baikal.${config.domains.public}";
+                  description = "Caldav Server";
+                  icon = "https://main.${config.domains.local}/icons/baikal.svg";
+                };
+              }
+              {
+                Gitlab = {
+                  href = "https://git.${config.domains.public}/";
+                  description = "Git Remote";
+                  icon = "https://main.${config.domains.local}/icons/gitlab.svg";
+                  widget = {
+                    type = "gitlab";
+                    url = "https://git.${config.domains.public}/";
+                    user_id = "3";
+                    key = "{{${to_var "gitlab_key"}}}";
+                  };
+                };
+              }
+              {
+                Immich = {
+                  href = "https://immich.${config.domains.public}/";
+                  description = "Fotos";
+                  icon = "https://main.${config.domains.local}/icons/immich.ico";
+                  widget = {
+                    type = "immich";
+                    url = "https://immich.${config.domains.public}/";
+                    key = "{{${to_var "immich_key"}}}";
+                    version = 2;
+                  };
+                };
+              }
+              {
+                "Actual Budget" = {
+                  href = "https://budget.${config.domains.public}";
+                  description = "Budgeting App";
+                  icon = "https://main.${config.domains.local}/icons/actualbudget.svg";
+                };
+              }
               {
                 Fitness = {
                   href = "https://fitness.${config.domains.public}/";
@@ -225,51 +290,10 @@ in {
                 };
               }
               {
-                "Actual Budget" = {
-                  href = "https://budget.${config.domains.public}";
-                  description = "Budgeting App";
-                  icon = "https://main.${config.domains.local}/icons/actualbudget.svg";
-                };
-              }
-              {
-                Immich = {
-                  href = "https://immich.${config.domains.public}/";
-                  description = "Fotos";
-                  icon = "https://main.${config.domains.local}/icons/immich.ico";
-                  widget = {
-                    type = "immich";
-                    url = "https://immich.${config.domains.public}/";
-                    key = "{{${to_var "immich_key"}}}";
-                    version = 2;
-                  };
-                };
-              }
-              {
-                Calendar = {
-                  href = "https://calendar.${config.domains.public}";
-                  description = "Calendar Web App";
-                  icon = "https://main.${config.domains.local}/icons/mmdl.jpeg";
-                };
-              }
-              {
-                Baikal = {
-                  href = "https://baikal.${config.domains.public}";
-                  description = "Caldav Server";
-                  icon = "https://main.${config.domains.local}/icons/baikal.svg";
-                };
-              }
-              {
                 ntfy = {
                   href = "https://ntfy.${config.domains.public}";
                   description = "Notification Server";
                   icon = "https://main.${config.domains.local}/icons/ntfy.svg";
-                };
-              }
-              {
-                Vaultwarden = {
-                  href = "https://vaultwarden.${config.domains.public}";
-                  description = "Password Manager";
-                  icon = "https://main.${config.domains.local}/icons/vaultwarden.svg";
                 };
               }
             ];

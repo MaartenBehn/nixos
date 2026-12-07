@@ -34,7 +34,7 @@
         nix-rebuild-asus-private = pkgs.writeShellScriptBin "nix-rebuild-asus-private" ''
           cd /home/$USER/nixos/
           git add --all
-          nh os switch -H asus-private --target-host asus-private \
+          nh os switch -H asus --target-host asus-private \
             -o "$HOME/.local/share/nix/gcroots/asus-last" \
             --quiet --impure --keep-going . "$@"
           cd -
