@@ -40,7 +40,7 @@
   };
 
   flake.modules.nixos.core = { config, ... }: {
-    users.users.${config.username}.openssh.authorizedKeys.keys = [
+    users.users.${config.my.username}.openssh.authorizedKeys.keys = [
       "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIGsrf+xBWKIdaKHDmXVXREFWCw7TNNzHgGgCdYYsI08i stroby@pigman"
     ];
   };

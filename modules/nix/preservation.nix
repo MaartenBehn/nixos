@@ -26,7 +26,7 @@
           }
         ];
 
-        users.${config.username} = {
+        users.${config.my.username} = {
           directories = [
           ];
           files = [ ];

@@ -57,14 +57,14 @@
   };
 
   flake.modules.nixos.apps = { config, lib, ... }: {
-    preservation.preserveAt."/persistent".users.${config.username}.directories = [
+    preservation.preserveAt."/persistent".users.${config.my.username}.directories = [
       ".config/nemo"
       ".local/share/nemo"
     ];
 
     systemd.tmpfiles.settings."50-user-udiskie" = lib.mkIf config.preservation.enable {
-      "/home/${config.username}/.config/udiskie".d = {
-        user = config.username;
+      "/home/${config.my.username}/.config/udiskie".d = {
+        user = config.my.username;
         group = "users";
         mode = "0755";
       };

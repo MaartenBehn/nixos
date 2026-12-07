@@ -1,5 +1,5 @@
 {
-  nixvimConfig.plugins.marks = {
+  my.nixvimConfig.plugins.marks = {
     enable = true;
     settings = {
       # whether to map keybinds or not. default true

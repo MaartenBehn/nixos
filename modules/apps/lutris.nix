@@ -11,7 +11,7 @@
       })
     ];
 
-    preservation.preserveAt."/persistent".users.${config.username}.directories = [
+    preservation.preserveAt."/persistent".users.${config.my.username}.directories = [
       ".config/lutris"
       ".local/share/lutris"
     ];

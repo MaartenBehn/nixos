@@ -12,8 +12,8 @@
     };
 
     systemd.tmpfiles.settings."50-user-kitty" = lib.mkIf config.preservation.enable {
-      "/home/${config.username}/.config/kitty".d = {
-        user = config.username;
+      "/home/${config.my.username}/.config/kitty".d = {
+        user = config.my.username;
         group = "users";
         mode = "0755";
       };

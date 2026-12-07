@@ -147,7 +147,7 @@
     };
 
   flake.modules.nixos.apps = { config, ... }: {
-    preservation.preserveAt."/persistent".users.${config.username}.directories = [
+    preservation.preserveAt."/persistent".users.${config.my.username}.directories = [
       ".thunderbird"
     ];
   };

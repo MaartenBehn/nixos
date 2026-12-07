@@ -50,7 +50,7 @@ in {
 
   config.flake.modules.nixos.core = { lib, pkgs, config, ... }: 
     let
-      hostUsername = config.username or "root";
+      hostUsername = config.my.username or "root";
 
       resolveOwner = owner: if owner != "<username>" then owner else hostUsername;
       resolvePath = path: builtins.replaceStrings [ "<username>" ] [ hostUsername ] path;
@@ -63,7 +63,7 @@ in {
 
     config = {
       my.secrets = lib.mergeAttrsList 
-        (builtins.map (name: global_config.my.secrets.${name} or {}) global_config.hosts.${config.host}.modules);
+        (builtins.map (name: global_config.my.secrets.${name} or {}) global_config.my.hosts.${config.my.host}.modules);
 
       sops.secrets = lib.mapAttrs (name: value: {
         owner = resolveOwner value.owner;

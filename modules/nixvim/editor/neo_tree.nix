@@ -1,7 +1,7 @@
 # https://github.com/nvim-neo-tree/neo-tree.nvim?tab=readme-ov-file
 
 {
-  nixvimConfig = {
+  my.nixvimConfig = {
     plugins.neo-tree = {
       enable = true;
       settings = {

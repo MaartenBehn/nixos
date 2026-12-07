@@ -16,7 +16,7 @@
       xwayland.enable = true;
     };
     programs.dconf.enable = true;
-    services.getty.autologinUser = config.username;
+    services.getty.autologinUser = config.my.username;
   };
 
   flake.modules.homeManager.hyprland = { pkgs, ... }: {

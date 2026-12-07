@@ -157,8 +157,8 @@
 
   flake.modules.nixos.cli = { config, lib, ... }: {
     systemd.tmpfiles.settings."50-user-fastfetch" = lib.mkIf config.preservation.enable {
-      "/home/${config.username}/.config/fastfetch".d = {
-        user = config.username;
+      "/home/${config.my.username}/.config/fastfetch".d = {
+        user = config.my.username;
         group = "users";
         mode = "0755";
       };

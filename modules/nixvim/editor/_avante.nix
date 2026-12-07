@@ -1,6 +1,5 @@
 {
-  /*
-  nixvimConfig = {
+  my.nixvimConfig = {
     plugins.avante = {
       enable = true;
 
@@ -45,5 +44,4 @@
       }; 
     };
   };
-  */
 }

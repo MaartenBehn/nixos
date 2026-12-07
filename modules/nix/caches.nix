@@ -17,7 +17,7 @@
         "chaotic-nyx.cachix.org-1:HfnXSw4pj95iI/n17rIDy40agHj12WfF+Gqk6SonIT8="
       ];
 
-      trusted-users = [ config.username ];
+      trusted-users = [ config.my.username ];
     }; 
   };
 }

@@ -1,5 +1,5 @@
 {
-  nixvimConfig.plugins.lualine = {
+  my.nixvimConfig.plugins.lualine = {
     enable = true;
     settings = {
       options = {

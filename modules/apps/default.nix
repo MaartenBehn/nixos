@@ -56,13 +56,13 @@
   };
 
   flake.modules.nixos.apps-minimal = { config, ... }: {
-    preservation.preserveAt."/persistent".users.${config.username}.directories = [
+    preservation.preserveAt."/persistent".users.${config.my.username}.directories = [
       ".config/mozilla"
     ];
   };
 
   flake.modules.nixos.apps = { config, ... }: {
-    preservation.preserveAt."/persistent".users.${config.username} = {
+    preservation.preserveAt."/persistent".users.${config.my.username} = {
       directories = [
         ".local/state/mpv"
         ".config/onlyoffice"

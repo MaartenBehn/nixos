@@ -1,5 +1,5 @@
 {
-  nixvimConfig = {
+  my.nixvimConfig = {
     plugins.trouble.enable = true;
 
     keymaps = [

@@ -1,15 +1,15 @@
 {
   flake.modules.nixos.cli = { pkgs, config, lib, ... }: {
-    users.users."${config.username}".shell = pkgs.fish;
+    users.users."${config.my.username}".shell = pkgs.fish;
     programs.fish.enable = true;
 
-    preservation.preserveAt."/persistent".users.${config.username}.files = [
+    preservation.preserveAt."/persistent".users.${config.my.username}.files = [
       ".local/share/fish/fish_history"
     ];
 
     systemd.tmpfiles.settings."50-user-fish" = lib.mkIf config.preservation.enable {
-      "/home/${config.username}/.config/fish".d = {
-        user = config.username;
+      "/home/${config.my.username}/.config/fish".d = {
+        user = config.my.username;
         group = "users";
         mode = "0755";
       };

@@ -1,5 +1,5 @@
 {
-  nixvimConfig.plugins.luasnip = {
+  my.nixvimConfig.plugins.luasnip = {
     enable = true;
     settings = {
       enable_autosnippets = true;

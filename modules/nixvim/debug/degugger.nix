@@ -1,5 +1,5 @@
 {
-  nixvimConfig = { pkgs, ... }: {
+  my.nixvimConfig = { pkgs, ... }: {
     plugins = {
       cmp-dap.enable = true;
 

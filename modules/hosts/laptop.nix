@@ -18,7 +18,7 @@
   };
 
   flake.modules.nixos.core = { config, ... }: {
-    users.users.${config.username}.openssh.authorizedKeys.keys = [
+    users.users.${config.my.username}.openssh.authorizedKeys.keys = [
       "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKi3MRFbaHZSYC0C94Lf92v5rHqhgAka46X09x/MIHBE stroby@nixos"
     ];
   };
@@ -58,14 +58,14 @@
     nixpkgs.hostPlatform = lib.mkDefault "x86_64-linux";
     hardware.cpu.intel.updateMicrocode = lib.mkDefault config.hardware.enableRedistributableFirmware;
 
-    #users.users.${config.username}.hashedPasswordFile = config.sops.secrets."laptop_stroby_hashed_password".path;
+    #users.users.${config.my.username}.hashedPasswordFile = config.sops.secrets."laptop_stroby_hashed_password".path;
   };
 
   flake.modules.homeManager.laptop = {
     home.sessionVariables.terminal = "kitty";
   };
 
-  hosts.laptop = {
+  my.hosts.laptop = {
     modules = [
       "core"
       "laptop"

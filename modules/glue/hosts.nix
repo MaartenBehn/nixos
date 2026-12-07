@@ -1,6 +1,6 @@
 { inputs, lib, self, config, ... }: {
   options = {
-    hosts = lib.mkOption {
+    my.hosts = lib.mkOption {
       type = lib.types.attrsOf (lib.types.submodule {
         options = {
           system = lib.mkOption {
@@ -64,6 +64,6 @@
             self.modules.nixos."${hostname}_homeManager_settings"
           ] ++ builtins.map (name: self.modules.nixos.${name} or {}) options.modules; 
         }) 
-      config.hosts;
+      config.my.hosts;
   };
 }

@@ -218,7 +218,7 @@
 
       config = {
         layouts =
-          if config.host == "laptop" then
+          if config.my.host == "laptop" then
             let
               edp = { output = "eDP-1"; mode = "preferred"; position = "0x0"; };
             in {
@@ -331,7 +331,7 @@
     };
 
   flake.modules.nixos.hyprland = { config, ... }: {
-    preservation.preserveAt."/persistent".users.${config.username}.directories = [
+    preservation.preserveAt."/persistent".users.${config.my.username}.directories = [
       ".config/layout"
     ];
   };

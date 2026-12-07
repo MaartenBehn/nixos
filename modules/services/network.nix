@@ -1,6 +1,6 @@
 {
   flake.modules.nixos.core = { config , ...}: {
-    networking.hostName = config.host;
+    networking.hostName = config.my.host;
   };
 
   flake.modules.nixos.networking = { config, ... }: {
@@ -18,7 +18,7 @@
       };
     };
 
-    users.users."${config.username}" = {
+    users.users."${config.my.username}" = {
       extraGroups = [
         "networkmanager"
       ];

@@ -75,7 +75,7 @@
 
 in {
   options = {
-    hosts = lib.mkOption {
+    my.hosts = lib.mkOption {
       type = lib.types.attrsOf (lib.types.submodule {
         options = setting_options;
       });
@@ -89,8 +89,8 @@ in {
     # direct sets fo the settings propergate into other modules like core or server
     modules.nixos = lib.mergeAttrsList (lib.mapAttrsToList (hostname: options: let
       settings = {
-        options = config_setting_options;
-        config = {
+        options.my = config_setting_options;
+        config.my = {
           host = hostname;
           system_type = options.system;
         } // (inherit_settings options); 
@@ -98,13 +98,13 @@ in {
     in {
       "${hostname}_nixos_settings" = settings;
       "${hostname}_homeManager_settings" = { config, ... }: { 
-        config.home-manager.users.${config.username}.imports = [
+        config.home-manager.users.${config.my.username}.imports = [
           settings 
           {
-            inherit (config) username;
+            my.username = config.my.username;
           }
         ];
       };
-    }) config.hosts);
+    }) config.my.hosts);
   };
 }

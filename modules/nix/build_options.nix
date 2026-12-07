@@ -8,7 +8,7 @@ in {
   };
 
   flake.modules.nixos.core = { pkgs, config, lib, ... }: let 
-    remote_hosts = lib.filterAttrs (name: host: name != config.host && (host.build.remote_worker or false)) global_config.hosts;
+    remote_hosts = lib.filterAttrs (name: host: name != config.my.host && (host.build.remote_worker or false)) global_config.my.hosts;
 
     update_builders = pkgs.writeShellScript "update-active-builders" ''
       active_builders=""
@@ -41,7 +41,7 @@ in {
     '';  
     in {
     
-    users.users.remote_build = lib.mkIf config.build.remote_worker {
+    users.users.remote_build = lib.mkIf config.my.build.remote_worker {
       isSystemUser = true;
       group = "remote_build";
       useDefaultShell = true;
@@ -52,8 +52,8 @@ in {
         "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIPOxQgAfy9F0E+B3ofIvIdWzZdB6VuXzOn4NEDWSaVnF remote_build@nixos"
       ];
     };
-    users.groups.remote_build = lib.mkIf config.build.remote_worker {};
-    nix.settings.trusted-users = lib.mkIf config.build.remote_worker [ "remote_build" ];
+    users.groups.remote_build = lib.mkIf config.my.build.remote_worker {};
+    nix.settings.trusted-users = lib.mkIf config.my.build.remote_worker [ "remote_build" ];
     
     nix.distributedBuilds = true;
     nix.settings.builders-use-substitutes = true;
@@ -81,9 +81,9 @@ in {
     };
    
     nix.settings = {
-      cores = config.build.cores;
-      max-jobs = config.build.maxJobs;
-      system-features = config.build.supportedFeatures;
+      cores = config.my.build.cores;
+      max-jobs = config.my.build.maxJobs;
+      system-features = config.my.build.supportedFeatures;
       sandbox = false;
     };
   };

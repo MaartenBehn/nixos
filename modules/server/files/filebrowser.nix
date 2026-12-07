@@ -5,7 +5,7 @@
         filebrowser
         getent
       ];
-      script = "filebrowser --address 127.0.0.1 --port 8089 --database /home/${config.username}/filebrowser.db";
+      script = "filebrowser --address 127.0.0.1 --port 8089 --database /home/${config.my.username}/filebrowser.db";
       wantedBy = [ "multi-user.target" ];
       wants = [ "network.target" ];
       after = [ "network.target" ];

@@ -14,6 +14,6 @@
   flake.modules.nixos.pigman = { config, ... }: {
 
     users.users.root.hashedPasswordFile = config.sops.secrets.pigman_root_hashed_password.path;
-    users.users.${config.username}.hashedPasswordFile = config.sops.secrets.pigman_stroby_hashed_password.path;
+    users.users.${config.my.username}.hashedPasswordFile = config.sops.secrets.pigman_stroby_hashed_password.path;
   };
 }

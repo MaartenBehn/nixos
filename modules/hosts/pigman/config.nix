@@ -1,5 +1,5 @@
 {
-  hosts.pigman = {
+  my.hosts.pigman = {
     modules = [
       "core"
       "pigman"

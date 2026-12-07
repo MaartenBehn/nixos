@@ -13,8 +13,8 @@
     #documentation.man.generateCaches = lib.mkForce true;
 
     systemd.tmpfiles.settings."50-user-tealdeer" = lib.mkIf config.preservation.enable {
-      "/home/${config.username}/.config/tealdeer".d = {
-        user = config.username;
+      "/home/${config.my.username}/.config/tealdeer".d = {
+        user = config.my.username;
         group = "users";
         mode = "0755";
       };

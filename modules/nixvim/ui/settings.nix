@@ -1,5 +1,5 @@
 {
-  nixvimConfig = {
+  my.nixvimConfig = {
     clipboard = {
       providers.wl-copy.enable = true;
     };

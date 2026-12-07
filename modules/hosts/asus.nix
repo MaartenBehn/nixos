@@ -12,7 +12,7 @@
   };
 
   flake.modules.nixos.core = { config, ... }: {
-    users.users.${config.username}.openssh.authorizedKeys.keys = [
+    users.users.${config.my.username}.openssh.authorizedKeys.keys = [
       "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMD0MCmI+FG2AjVjkWSY87OKM3NCdP9vBzobhAd8i8b stroby@nixos"
     ];
   };
@@ -74,7 +74,7 @@
     boot.loader.systemd-boot.memtest86.enable = true;
   };
   
-  hosts.asus = {
+  my.hosts.asus = {
     modules = [
       "core"
       "asus"

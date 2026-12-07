@@ -36,7 +36,7 @@
       ";
 
       wantedBy = [ "multi-user.target" ];
-      serviceConfig.User = config.username;
+      serviceConfig.User = config.my.username;
     };
 
     web_services."qbittorrent" = {
@@ -49,7 +49,7 @@
 
   flake.modules.homeManager.server = { config, ... }: {
     home.file = {  
-      "/home/${config.username}/.config/qBittorrent/qBittorrent.conf" = { 
+      "/home/${config.my.username}/.config/qBittorrent/qBittorrent.conf" = { 
         force = true;
         text = ''
           [Application]

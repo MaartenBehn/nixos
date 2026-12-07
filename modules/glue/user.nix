@@ -3,7 +3,7 @@
 in {
   flake.modules.nixos.core = { config, lib, ... }: {
 
-    users.users."${config.username}" = lib.mkIf (config.username != "root") {
+    users.users."${config.my.username}" = lib.mkIf (config.my.username != "root") {
       isNormalUser = true;
 
       extraGroups = [
@@ -15,7 +15,7 @@ in {
       ];
     };
 
-    home-manager.users.${config.username}.imports = builtins.map 
-      (name: self.modules.homeManager.${name} or {}) global_config.hosts.${config.host}.modules;
+    home-manager.users.${config.my.username}.imports = builtins.map 
+      (name: self.modules.homeManager.${name} or {}) global_config.my.hosts.${config.my.host}.modules;
   };
 }

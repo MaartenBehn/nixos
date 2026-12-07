@@ -49,7 +49,7 @@ in {
           {
             # asus
             publicKey = "nX/bkTRB30KdpeDsKlw9ZjQhVSd7hGLzbnVM9exwyF4=";
-            endpoint = "${global_config.hosts."asus".local_ip}:51823";
+            endpoint = "${global_config.my.hosts."asus".local_ip}:51823";
             allowedIPs = [ "10.2.0.0/24" "fd00:12::/64" ];
             persistentKeepalive = 25;
           }
@@ -84,7 +84,7 @@ in {
           {
             # asus
             publicKey = "nX/bkTRB30KdpeDsKlw9ZjQhVSd7hGLzbnVM9exwyF4=";
-            endpoint = "${global_config.hosts."pigman".local_ip}:51823";
+            endpoint = "${global_config.my.hosts."pigman".local_ip}:51823";
             allowedIPs = [ "10.1.0.0/24" "10.2.0.0/24" "fd00:11::/64" "fd00:12::/64" ];
             persistentKeepalive = 25;
           }
@@ -110,7 +110,7 @@ in {
     # Allow user to stop and start vpns without sudo
     security.sudo.extraRules = [
       {
-        users = [ config.username ];        
+        users = [ config.my.username ];        
         commands = [
           {
             command = "/run/current-system/sw/bin/systemctl start wg-quick-*";

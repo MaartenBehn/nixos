@@ -10,7 +10,7 @@
   #};
 
   #flake.modules.homeManager.cli = { pkgs, pkgs-2505, config, ... }: {
-  #  home.packages = if config.host == "laptop" then 
+  #  home.packages = if config.my.host == "laptop" then 
   #    [ pkgs.nvtopPackages.intel ]
   #  else 
   #    [ pkgs-2505.nvtopPackages.nvidia ];

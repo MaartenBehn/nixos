@@ -28,8 +28,8 @@
 
   flake.modules.nixos.cli-full = { config, lib, ... }: {
     systemd.tmpfiles.settings."50-user-cava" = lib.mkIf config.preservation.enable {
-      "/home/${config.username}/.config/cava".d = {
-        user = config.username;
+      "/home/${config.my.username}/.config/cava".d = {
+        user = config.my.username;
         group = "users";
         mode = "0755";
       };

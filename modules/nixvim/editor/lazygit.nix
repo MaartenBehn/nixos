@@ -1,5 +1,5 @@
 {
-  nixvimConfig = { pkgs, ... }: {
+  my.nixvimConfig = { pkgs, ... }: {
     extraPlugins = with pkgs.vimPlugins; [
       lazygit-nvim
     ];

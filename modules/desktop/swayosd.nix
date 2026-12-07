@@ -75,8 +75,8 @@
 
   flake.modules.nixos.hyprland = { config, lib, ... }: {
     systemd.tmpfiles.settings."50-user-swayosd" = lib.mkIf config.preservation.enable {
-      "/home/${config.username}/.config/swayosd".d = {
-        user = config.username;
+      "/home/${config.my.username}/.config/swayosd".d = {
+        user = config.my.username;
         group = "users";
         mode = "0755";
       };

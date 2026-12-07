@@ -1,5 +1,5 @@
 {
-  nixvimConfig = {
+  my.nixvimConfig = {
     plugins.lsp = {
       enable = true;
       servers.clangd.enable = true;

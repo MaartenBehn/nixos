@@ -86,7 +86,7 @@
     ];
 
     home.file = {  
-      "/home/${config.username}/.config/secretspec/config.toml" = { 
+      "/home/${config.my.username}/.config/secretspec/config.toml" = { 
         force = true;
         text = ''
           [defaults]

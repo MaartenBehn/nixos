@@ -28,7 +28,7 @@ in {
       enable = true;
       settings = let
         all_domains = lib.filter (d: d != null) [ config.domains.public config.domains.local ];
-        asus_public = lib.filter (d: d != null) [ global_config.hosts.asus.domains.public ];
+        asus_public = lib.filter (d: d != null) [ global_config.my.hosts.asus.domains.public ];
       in {
         interface = [ "local_wg" ];
         bind-interfaces = true;
@@ -45,7 +45,7 @@ in {
           "/.${domain}/fd00:12::1" 
         ]) all_domains) 
         ++ lib.flatten (map (domain: [ 
-          "/.${domain}/${global_config.hosts.asus.local_ip}" 
+          "/.${domain}/${global_config.my.hosts.asus.local_ip}" 
         ]) asus_public);
       };
     };

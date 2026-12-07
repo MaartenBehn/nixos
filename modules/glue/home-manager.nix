@@ -1,6 +1,6 @@
 { inputs, config, ... }: 
 let 
-  version = config.version;
+  version = config.my.version;
 in {
   flake-file.inputs = {
     home-manager = {
@@ -28,9 +28,9 @@ in {
         enable = true;
       };
 
-      home.username = config.username;
+      home.username = config.my.username;
       home.stateVersion = version;  
-      home.homeDirectory = lib.mkIf (config.username != "root") "/home/${config.username}";
+      home.homeDirectory = lib.mkIf (config.my.username != "root") "/home/${config.my.username}";
     };
   };
 }

@@ -1,5 +1,5 @@
 {
-  nixvimConfig.plugins.lspkind = {
+  my.nixvimConfig.plugins.lspkind = {
     enable = true;
     settings = {
       symbol_map = {};

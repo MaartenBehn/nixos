@@ -2,7 +2,7 @@
   flake.modules.nixos.core = { lib, config, ... }: {
     options = {
       
-      web_services = lib.mkOption {
+      my.web_services = lib.mkOption {
         type = lib.types.attrsOf (lib.types.submodule {
           options = {
             domains = lib.mkOption {

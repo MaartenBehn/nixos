@@ -20,7 +20,7 @@
     #hardware.alsa.enablePersistence = true;
     environment.systemPackages = with pkgs; [ pulseaudioFull ];
 
-    preservation.preserveAt."/persistent".users.${config.username}.directories = [
+    preservation.preserveAt."/persistent".users.${config.my.username}.directories = [
       ".local/state/wireplumber"
     ];
   };

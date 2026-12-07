@@ -1,5 +1,5 @@
 {
-  nixvimConfig.plugins.startup = {
+  my.nixvimConfig.plugins.startup = {
     enable = true;
 
     

@@ -1,5 +1,5 @@
 {
-  nixvimConfig.plugins = {
+  my.nixvimConfig.plugins = {
     cmp-ai = {
       enable = true;
       settings = {

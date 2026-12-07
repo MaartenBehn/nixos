@@ -1,5 +1,5 @@
 {
-  nixvimConfig = {
+  my.nixvimConfig = {
     plugins.telescope = {
       enable = true;
       extensions = {

@@ -1,5 +1,5 @@
 {
-  nixvimConfig = {
+  my.nixvimConfig = {
     plugins = {
       markdown-preview = {
         enable = true;

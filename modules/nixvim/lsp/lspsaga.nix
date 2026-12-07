@@ -1,5 +1,5 @@
 {
-  nixvimConfig = {
+  my.nixvimConfig = {
     plugins.lspsaga = {
       enable = true;
       settings = {

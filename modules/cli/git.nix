@@ -51,7 +51,7 @@
   };
 
   flake.modules.nixos.cli = { config, lib, ... }: {
-    preservation.preserveAt."/persistent".users.${config.username} = {
+    preservation.preserveAt."/persistent".users.${config.my.username} = {
       directories = [
         ".config/gh"
         ".local/state/lazygit"
@@ -59,13 +59,13 @@
     };
 
     systemd.tmpfiles.settings."50-user-git" = lib.mkIf config.preservation.enable {
-      "/home/${config.username}/.config/git".d = {
-        user = config.username;
+      "/home/${config.my.username}/.config/git".d = {
+        user = config.my.username;
         group = "users";
         mode = "0755";
       };
-      "/home/${config.username}/.config/lazygit".d = {
-        user = config.username;
+      "/home/${config.my.username}/.config/lazygit".d = {
+        user = config.my.username;
         group = "users";
         mode = "0755";
       };

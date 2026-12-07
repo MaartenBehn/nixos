@@ -1,7 +1,7 @@
 {
   flake.modules.nixos.virtualbox = { config, ... }: {
     virtualisation.virtualbox.host.enable = true;
-    users.extraGroups.vboxusers.members = [ config.username ];
+    users.extraGroups.vboxusers.members = [ config.my.username ];
     virtualisation.virtualbox.host.enableExtensionPack = true;
 
     # WARN: This causes long sysinit-reactivation.target times

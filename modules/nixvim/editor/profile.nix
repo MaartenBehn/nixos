@@ -1,5 +1,5 @@
 {
-  nixvimConfig = { pkgs, ... }: {
+  my.nixvimConfig = { pkgs, ... }: {
     extraPlugins = [(pkgs.vimUtils.buildVimPlugin {
       name = "profile";
       src = pkgs.fetchFromGitHub {

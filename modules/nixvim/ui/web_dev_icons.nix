@@ -1,5 +1,5 @@
 {
-  nixvimConfig.plugins.web-devicons = {
+  my.nixvimConfig.plugins.web-devicons = {
     enable = true;
   };
 }

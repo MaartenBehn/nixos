@@ -1,5 +1,5 @@
 {
-  nixvimConfig.plugins.img-clip = {
+  my.nixvimConfig.plugins.img-clip = {
     enable = true;
     settings = {
       default = {

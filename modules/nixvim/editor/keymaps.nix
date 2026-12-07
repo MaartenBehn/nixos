@@ -1,5 +1,5 @@
 {
-  nixvimConfig = {
+  my.nixvimConfig = {
     globals.mapleader = " ";
 
     keymaps = [

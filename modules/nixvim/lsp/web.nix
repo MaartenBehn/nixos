@@ -1,5 +1,5 @@
 {
-  nixvimConfig.plugins.lsp = {
+  my.nixvimConfig.plugins.lsp = {
     enable = true;
     servers = {
       ts_ls.enable = true;

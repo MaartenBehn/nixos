@@ -13,7 +13,7 @@
   };
 
   flake.modules.nixos.core = { config, ... }: {
-    users.users.${config.username}.openssh.authorizedKeys.keys = [
+    users.users.${config.my.username}.openssh.authorizedKeys.keys = [
       "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBi3jcEu+fWpDcaRndwRZrg0LVtXSaCFhxcyS4AIHOOJ stroby@nixos"
     ];
   };
@@ -32,9 +32,9 @@
     # Autologin as the configured user
     services.displayManager.autoLogin = {
       enable = true;
-      user = config.username;
+      user = config.my.username;
     };
-    services.getty.autologinUser = lib.mkForce config.username;
+    services.getty.autologinUser = lib.mkForce config.my.username;
 
     # Make sure wheel user can use sudo without password on live ISO
     security.sudo.wheelNeedsPassword = false;
@@ -53,7 +53,7 @@
     home.sessionVariables.terminal = "kitty";
   };
 
-  hosts.iso = {
+  my.hosts.iso = {
     username = "root";
 
     modules = [

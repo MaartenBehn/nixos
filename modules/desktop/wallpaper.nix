@@ -28,7 +28,7 @@
         mkdir -p ~/.config/layout/
         cd ~/.config/layout/
         if [ ! -f $file ]; then
-          echo "/home/${config.username}/nixos/assets/wallpapers/nixos.png"
+          echo "/home/${config.my.username}/nixos/assets/wallpapers/nixos.png"
         else 
           cat $file
         fi
@@ -85,8 +85,8 @@
 
   flake.modules.nixos.hyprland = { config, lib, ... }: {
     systemd.tmpfiles.settings."50-user-waypaper" = lib.mkIf config.preservation.enable {
-      "/home/${config.username}/.config/waypaper".d = {
-        user = config.username;
+      "/home/${config.my.username}/.config/waypaper".d = {
+        user = config.my.username;
         group = "users";
         mode = "0755";
       };

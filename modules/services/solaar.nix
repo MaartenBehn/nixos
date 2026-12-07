@@ -100,7 +100,7 @@
       ];
 
       home.activation = {
-        write_solaar_config = (writableFile "/home/${config.username}/.config/solaar/config.yaml" ''
+        write_solaar_config = (writableFile "/home/${config.my.username}/.config/solaar/config.yaml" ''
 - 1.1.13
 - _NAME: M720 Triathlon Multi-Device Mouse
   _absent: [hi-res-scroll, lowres-scroll-mode, scroll-ratchet, smart-shift, thumb-scroll-invert, thumb-scroll-mode, onboard_profiles, report_rate, report_rate_extended,

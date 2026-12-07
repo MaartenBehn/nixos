@@ -10,8 +10,8 @@ in {
     };
 
     systemd.tmpfiles.settings."50-user-ssh" = {
-      "/home/${config.username}/.ssh".d = {
-        user = config.username;
+      "/home/${config.my.username}/.ssh".d = {
+        user = config.my.username;
         group = "users";
         mode = "0700";
       };
@@ -32,7 +32,7 @@ in {
       };
 
       asus = {
-        hostname = global_config.hosts."asus".local_ip; 
+        hostname = global_config.my.hosts."asus".local_ip; 
         user = "stroby";
       };
 
@@ -57,7 +57,7 @@ in {
       };
 
       pigman = {
-        hostname = global_config.hosts."pigman".local_ip; 
+        hostname = global_config.my.hosts."pigman".local_ip; 
         user = "stroby";
       };
     }; 

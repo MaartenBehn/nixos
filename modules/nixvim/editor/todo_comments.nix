@@ -1,5 +1,5 @@
 {
-  nixvimConfig.plugins.todo-comments = {
+  my.nixvimConfig.plugins.todo-comments = {
     enable = true;
     settings = {
       colors = {

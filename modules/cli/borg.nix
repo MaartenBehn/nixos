@@ -9,9 +9,9 @@
     programs.fuse.enable = true;
     programs.fuse.userAllowOther = true;
 
-    users.users.${config.username}.extraGroups = [ "fuse" ];
+    users.users.${config.my.username}.extraGroups = [ "fuse" ];
 
-    preservation.preserveAt."/persistent".users.${config.username}.directories = [
+    preservation.preserveAt."/persistent".users.${config.my.username}.directories = [
       ".config/borg"
     ];
   };

@@ -1,5 +1,5 @@
 {
-  nixvimConfig.plugins.nvim-autopairs = {
+  my.nixvimConfig.plugins.nvim-autopairs = {
     enable = true;
     settings = {
       disable_filetype = [

@@ -1,5 +1,5 @@
 {
-  nixvimConfig = {
+  my.nixvimConfig = {
     plugins.indent-blankline.enable = true;
 
     plugins.mini = {

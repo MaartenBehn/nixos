@@ -1,11 +1,11 @@
 { inputs, lib, config, ... }: let 
   mkNixvim = system: pkgs: inputs.nixvim.legacyPackages.${system}.makeNixvimWithModule {
       inherit pkgs;
-      module = config.nixvimConfig; 
+      module = config.my.nixvimConfig; 
     };
 
   in {
-  options.nixvimConfig = lib.mkOption {
+  options.my.nixvimConfig = lib.mkOption {
     type = lib.types.deferredModule;
     default = { };
   };

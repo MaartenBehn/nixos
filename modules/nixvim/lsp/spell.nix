@@ -1,5 +1,5 @@
 {
-  nixvimConfig = {
+  my.nixvimConfig = {
     opts = {
       spell = false;
       spelllang = [ 

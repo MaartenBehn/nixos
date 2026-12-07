@@ -59,13 +59,13 @@
 
     # Allow SSH as root (used by `ssh proxy`, `ssh proxy-private`, and borgbackup from asus)
     users.users.root.openssh.authorizedKeys.keys =
-      config.users.users.${config.username}.openssh.authorizedKeys.keys;
+      config.users.users.${config.my.username}.openssh.authorizedKeys.keys;
 
     # Needed for borgbackup jobs on asus backing up to ssh://root@10.0.0.1/backup/...
     environment.systemPackages = [ pkgs.borgbackup ];
   };
 
-  hosts.proxy = {
+  my.hosts.proxy = {
     username = "root";
 
     modules = [
