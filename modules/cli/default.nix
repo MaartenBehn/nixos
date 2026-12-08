@@ -43,6 +43,8 @@
       python313Packages.markitdown
 
       lego
+
+      opencode
     ]);
   };
 }

@@ -10,27 +10,29 @@ in {
   flake.modules.nixos.core = { pkgs, config, lib, ... }: let 
     remote_hosts = lib.filterAttrs (name: host: name != config.my.host && (host.build.remote_worker or false)) global_config.my.hosts;
 
-    update_builders = pkgs.writeShellScript "update-active-builders" ''
-      active_builders=""
+    update_builders = pkgs.writeScript "update-active-builders" #fish
+    ''
+      #!${pkgs.fish}/bin/fish
+      set -g active_builders ""
 
-      check_worker() {
-        local ip="$1"
-        local system="$2"
-        local maxJobs="$3"
-        local speedFactor="$4"
-        local features="$5"
+      function check_worker
+        set -l ip $argv[1]
+        set -l system $argv[2]
+        set -l maxJobs $argv[3]
+        set -l speedFactor $argv[4]
+        set -l features $argv[5]
 
         # Check port 22 with a 1-second timeout
-        if ${pkgs.netcat}/bin/nc -z -w 1 "$ip" 22 >/dev/null 2>&1; then
+        if ${pkgs.netcat}/bin/nc -z -w 1 "$ip" 22 >/dev/null 2>&1
           # Clean layout: URI | System | IdentityFile | MaxJobs | SpeedFactor | Features
-          local spec="ssh://remote_build@$ip $system /root/.ssh/remote_build $maxJobs $speedFactor $features"
-          if [ -z "$active_builders" ]; then
-            active_builders="$spec"
+          set -l spec "ssh://remote_build@$ip $system /root/.ssh/remote_build $maxJobs $speedFactor $features"
+          if test -z "$active_builders"
+            set -g active_builders "$spec"
           else
-            active_builders="$active_builders;$spec"
-          fi
-        fi
-      }
+            set -g active_builders "$active_builders;$spec"
+          end
+        end
+      end
 
       ${lib.concatStringsSep "\n" (lib.mapAttrsToList (name: host: ''
         check_worker "${host.local_ip}" "${host.system}" "${toString host.build.maxJobs}" "${toString host.build.speedFactor}" "${lib.concatStringsSep "," host.build.supportedFeatures}"

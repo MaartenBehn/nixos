@@ -11,8 +11,16 @@
 
   flake.modules.homeManager.core = { pkgs, ... }: {
     home.packages = with pkgs; [
-      (writeShellScriptBin "nix-clean" "sudo nix-collect-garbage --delete-older-than 5d && nix-store --optimise")
-      (writeShellScriptBin "nix-store-size" "du -BM /nix/store/ | sort -n")
+      (writeScriptBin "nix-clean" #fish
+      ''
+        #!${pkgs.fish}/bin/fish
+        sudo nix-collect-garbage --delete-older-than 5d; and nix-store --optimise
+      '')
+      (writeScriptBin "nix-store-size" #fish
+      ''
+        #!${pkgs.fish}/bin/fish
+        du -BM /nix/store/ | sort -n
+      '')
     ];
   };
 }

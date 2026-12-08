@@ -94,16 +94,18 @@ in {
     };
 
     environment.systemPackages = map (name:
-      pkgs.writeShellScriptBin "${name}_vpn" ''
-        SERVICE="wg-quick-${name}.service"
+      pkgs.writeScriptBin "${name}_vpn" #fish
+      ''
+        #!${pkgs.fish}/bin/fish
+        set SERVICE "wg-quick-${name}.service"
 
-        if systemctl is-active --quiet "$SERVICE"; then
+        if systemctl is-active --quiet "$SERVICE"
           echo "Stopping wg-quick interface: ${name}..."
           sudo systemctl stop "$SERVICE"
         else
           echo "Starting wg-quick interface: ${name}..."
           sudo systemctl start "$SERVICE"
-        fi
+        end
       ''
     ) (builtins.attrNames config.networking.wg-quick.interfaces); 
 

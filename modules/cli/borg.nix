@@ -30,13 +30,13 @@
           "ssh://stroby@10.1.0.2/mnt/Data/backups/${repo_folder}"
         else throw "Invalid server_name");
 
-      make_script_inner = repo_folder: server_name: folder: pkgs.writeShellScriptBin 
-        "borg_mount_${server_name}_${repo_folder_to_name repo_folder}" 
+      make_script_inner = repo_folder: server_name: folder: pkgs.writeScriptBin "borg_mount_${server_name}_${repo_folder_to_name repo_folder}" #fish
         ''
-          SECRET_PATH="/run/secrets/borg_passphrase"
-          export BORG_PASSPHRASE="$(cat "$SECRET_PATH")"
+          #!${pkgs.fish}/bin/fish
+          set SECRET_PATH "/run/secrets/borg_passphrase"
+          set -gx BORG_PASSPHRASE (cat "$SECRET_PATH")
           mkdir -p ${folder}
-          uid=$(id -u)
+          set uid (id -u)
           borgfs -o uid=$uid -p ${make_repo repo_folder server_name} ${folder}
         '';
 
@@ -90,30 +90,31 @@
           make_script repo_folder "asus-private"
         ) asus_folders);
 
-    borg_import = pkgs.writeShellScriptBin "borg-import" ''
-      set -eu
+    borg_import = pkgs.writeScriptBin "borg-import" #fish
+    ''
+      #!${pkgs.fish}/bin/fish
 
-      if [ "''${1:-}" = "-h" ] || [ "''${1:-}" = "--help" ] || [ $# -lt 2 ]; then
+      if test "$argv[1]" = "-h"; or test "$argv[1]" = "--help"; or test (count $argv) -lt 2
           echo "Usage: sudo borg-import-tar <OLD_REPO_PATH> <NEW_REPO_PATH>"
           echo ""
           echo "Example:"
           echo "  sudo borg-import-tar ssh://root@138.199.203.38/backup/notes /mnt/backups/notes-encrypted"
           exit 1
-      fi
+      end
 
-      OLD_REPO="$1"
-      NEW_REPO="$2"
-      SECRET_PATH="/run/secrets/borg_passphrase"
+      set OLD_REPO "$argv[1]"
+      set NEW_REPO "$argv[2]"
+      set SECRET_PATH "/run/secrets/borg_passphrase"
 
-      BORG="${pkgs.borgbackup}/bin/borg"
-      JQ="${pkgs.jq}/bin/jq"
+      set BORG "${pkgs.borgbackup}/bin/borg"
+      set JQ "${pkgs.jq}/bin/jq"
 
-      if [ ! -f "$SECRET_PATH" ]; then
+      if not test -f "$SECRET_PATH"
           echo "Error: Passphrase secret file not found at $SECRET_PATH" >&2
           exit 1
-      fi
+      end
 
-      export BORG_PASSPHRASE="$(cat "$SECRET_PATH")"
+      set -gx BORG_PASSPHRASE (cat "$SECRET_PATH")
 
       echo "=== Borg v1 Import ==="
       echo "Old Repo:    $OLD_REPO"
@@ -122,34 +123,33 @@
       echo "----------------------------------------"
 
       echo "[1/3] Fetching list of archives from OLD repo..."
-      OLD_ARCHIVES=$("$BORG" list --short "$OLD_REPO")
+      set OLD_ARCHIVES ("$BORG" list --short "$OLD_REPO")
 
       echo "[2/3] Fetching list of existing archives in NEW repo..."
-      NEW_ARCHIVES=$("$BORG" list --short "$NEW_REPO" 2>/dev/null || true)
+      set NEW_ARCHIVES ("$BORG" list --short "$NEW_REPO" 2>/dev/null; or true)
 
       echo "[3/3] Streaming archives via Tar-Pipe..."
-      for archive_name in $OLD_ARCHIVES; do
+      for archive_name in $OLD_ARCHIVES
 
           # 1. Prüfen, ob Archiv im Ziel-Repo existiert und valide ist
-          if echo "$NEW_ARCHIVES" | grep -qxF "$archive_name"; then
+          if printf '%s\n' $NEW_ARCHIVES | grep -qxF "$archive_name"
               echo "--> Checking integrity of existing archive: $archive_name"
 
-              NFILES=$("$BORG" info --json "$NEW_REPO::$archive_name" 2>/dev/null | "$JQ" '.archives[0].stats.nfiles' 2>/dev/null || echo "0")
+              set NFILES ("$BORG" info --json "$NEW_REPO::$archive_name" 2>/dev/null | "$JQ" '.archives[0].stats.nfiles' 2>/dev/null; or echo "0")
 
-              if [ "$NFILES" -gt 0 ]; then
+              if test "$NFILES" -gt 0
                   echo "    [VALID] $archive_name is intact ($NFILES files). Skipping."
                   continue
               else
                   echo "    [EMPTY/BROKEN] $archive_name has $NFILES files. Deleting..."
-                  "$BORG" delete "$NEW_REPO::$archive_name" || true
-              fi
-          fi
+                  "$BORG" delete "$NEW_REPO::$archive_name"; or true
+              end
+          end
 
           echo "--> Streaming archive: $archive_name"
 
-          "$BORG" export-tar "$OLD_REPO::$archive_name" - | \
-          "$BORG" import-tar "$NEW_REPO::$archive_name" -
-      done
+          "$BORG" export-tar "$OLD_REPO::$archive_name" - | "$BORG" import-tar "$NEW_REPO::$archive_name" -
+      end
 
       echo "Migration completed successfully!"
     '';

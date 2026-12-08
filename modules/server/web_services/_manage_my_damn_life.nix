@@ -1,22 +1,28 @@
 {
   flake.modules.nixos.server = { pkgs, ... }: 
   let
-     valid_check = pkgs.writeShellScriptBin "valid_check" ''
-      if [ ! -d "/srv/mmdl" ]; then
+     valid_check = pkgs.writeScriptBin "valid_check" #fish
+    ''
+      #!${pkgs.fish}/bin/fish
+      if test ! -d "/srv/mmdl"
         cd /srv 
         git clone https://github.com/MaartenBehn/manage-my-damn-life-nextjs.git mmdl
         chown -R mmdl:nginx /srv/mmdl
-      fi
+      end
     '';
 
-    init = pkgs.writeShellScriptBin "init" ''
+    init = pkgs.writeScriptBin "init" #fish
+    ''
+      #!${pkgs.fish}/bin/fish
       cd /srv/mmdl
       npm install
       npm run migrate
       npm run build
     '';
 
-    mmdl = pkgs.writeShellScriptBin "mmdl" ''
+    mmdl = pkgs.writeScriptBin "mmdl" #fish
+    ''
+      #!${pkgs.fish}/bin/fish
       cd /srv/mmdl
       npm run start
       ''; 

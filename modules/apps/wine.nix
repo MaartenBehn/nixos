@@ -14,7 +14,9 @@
       }
     ];
 
-    make_wine = app: pkgs.writeShellScriptBin app.name ''
+    make_wine = app: pkgs.writeScriptBin app.name #fish
+    ''
+    #!${pkgs.fish}/bin/fish
     cd ${app.working_dir}
     wine "${app.working_dir}/${app.app}"
     cd -

@@ -1,64 +1,79 @@
 {
   flake.modules.homeManager.core = { pkgs, ...}: 
     let
-      nix-rebuild = pkgs.writeShellScriptBin "nix-rebuild" ''
+      nix-rebuild = pkgs.writeScriptBin "nix-rebuild" #fish
+      ''
+          #!${pkgs.fish}/bin/fish
           cd /home/$USER/nixos/
           git add --all
-          nh os switch --quiet --impure --keep-going . "$@"
+          nh os switch --quiet --impure --keep-going . $argv
           cd -
         '';
 
-        nix-rebuild-pull = pkgs.writeShellScriptBin "nix-rebuild-pull" ''
+        nix-rebuild-pull = pkgs.writeScriptBin "nix-rebuild-pull" #fish
+        ''
+          #!${pkgs.fish}/bin/fish
           cd /home/$USER/nixos/
           git pull
-          nh os switch --quiet --impure --keep-going . "$@"
+          nh os switch --quiet --impure --keep-going . $argv
           cd -
         '';
 
-        nix-rebuild-local = pkgs.writeShellScriptBin "nix-rebuild-local" ''
+        nix-rebuild-local = pkgs.writeScriptBin "nix-rebuild-local" #fish
+        ''
+          #!${pkgs.fish}/bin/fish
           cd /home/$USER/nixos/
           git add --all
-          nh os switch --quiet --impure --keep-going --builders "" . "$@"
+          nh os switch --quiet --impure --keep-going --builders "" . $argv
           cd -
         '';
 
-        nix-rebuild-asus = pkgs.writeShellScriptBin "nix-rebuild-asus" ''
+        nix-rebuild-asus = pkgs.writeScriptBin "nix-rebuild-asus" #fish
+        ''
+          #!${pkgs.fish}/bin/fish
           cd /home/$USER/nixos/
           git add --all
           nh os switch -H asus --target-host asus \
             -o "$HOME/.local/share/nix/gcroots/asus-last" \
-            --quiet --impure --keep-going . "$@"
+            --quiet --impure --keep-going . $argv
           cd -
         '';
 
-        nix-rebuild-asus-private = pkgs.writeShellScriptBin "nix-rebuild-asus-private" ''
+        nix-rebuild-asus-private = pkgs.writeScriptBin "nix-rebuild-asus-private" #fish
+        ''
+          #!${pkgs.fish}/bin/fish
           cd /home/$USER/nixos/
           git add --all
           nh os switch -H asus --target-host asus-private \
             -o "$HOME/.local/share/nix/gcroots/asus-last" \
-            --quiet --impure --keep-going . "$@"
+            --quiet --impure --keep-going . $argv
           cd -
         '';
 
-        nix-rebuild-pigman = pkgs.writeShellScriptBin "nix-rebuild-pigman" ''
-          set -euo pipefail
+        nix-rebuild-pigman = pkgs.writeScriptBin "nix-rebuild-pigman" #fish
+        ''
+          #!${pkgs.fish}/bin/fish
           cd /home/$USER/nixos/
           git add --all
           mkdir -p "$HOME/.local/share/nix/gcroots"
           nh os switch -H pigman --target-host pigman \
             -o "$HOME/.local/share/nix/gcroots/pigman-last" \
-            --quiet --impure --keep-going . "$@"
+            --quiet --impure --keep-going . $argv
           cd -
         '';
 
-        nix-build-iso = pkgs.writeShellScriptBin "nix-build-iso" ''
+        nix-build-iso = pkgs.writeScriptBin "nix-build-iso" #fish
+        ''
+          #!${pkgs.fish}/bin/fish
           cd /home/$USER/nixos/
           git add --all
           nh os build-image --image-variant iso -H iso --impure --keep-going --builders "" .
           cd -
         '';
 
-        nix-update = pkgs.writeShellScriptBin "nix-update" ''
+        nix-update = pkgs.writeScriptBin "nix-update" #fish
+        ''
+          #!${pkgs.fish}/bin/fish
           cd /home/$USER/nixos/ 
           git add --all 
           nix flake update 

@@ -19,49 +19,49 @@
   };
 
   flake.modules.homeManager.server = { pkgs, ... }: let
-    borg_status = pkgs.writeShellApplication {
-      name = "borg-status";
-      runtimeInputs = [ pkgs.systemd pkgs.gawk pkgs.coreutils ];
-      text = ''
-          echo "=================================================="
-          echo "          Borg Backup Jobs Status Report          "
-          echo "=================================================="
+    borg_status = pkgs.writeScriptBin "borg-status" #fish
+    ''
+      #!${pkgs.fish}/bin/fish
+      set -gx PATH "${pkgs.lib.makeBinPath [ pkgs.systemd pkgs.gawk pkgs.coreutils ]}" $PATH
 
-          units=$(systemctl list-units --full --all --no-legend 'borgbackup-job-*.service' | awk '{print $1}')
+      echo "=================================================="
+      echo "          Borg Backup Jobs Status Report          "
+      echo "=================================================="
 
-          if [ -z "$units" ]; then
-            echo "No borgbackup systemd units found."
-            exit 0
-          fi
+      set units (systemctl list-units --full --all --no-legend 'borgbackup-job-*.service' | awk '{print $1}')
 
-          for unit in $units; do
-            active_state=$(systemctl show -p ActiveState --value "$unit")
-            sub_state=$(systemctl show -p SubState --value "$unit")
-            result=$(systemctl show -p Result --value "$unit")
-            exit_code=$(systemctl show -p ExecMainStatus --value "$unit")
+      if test -z "$units"
+        echo "No borgbackup systemd units found."
+        exit 0
+      end
 
-            if [ "$result" = "success" ] && [ "$sub_state" = "dead" ]; then
-              status="✅ SUCCESS"
-            elif [ "$active_state" = "active" ]; then
-              status="🔄 RUNNING"
-            else
-              status="❌ FAILED (result: $result, exit code: $exit_code)"
-            fi
+      for unit in $units
+        set active_state (systemctl show -p ActiveState --value "$unit")
+        set sub_state (systemctl show -p SubState --value "$unit")
+        set result (systemctl show -p Result --value "$unit")
+        set exit_code (systemctl show -p ExecMainStatus --value "$unit")
 
-            echo ""
-            echo "Job:     $unit"
-            echo "Status:  $status"
+        if test "$result" = "success"; and test "$sub_state" = "dead"
+          set status "✅ SUCCESS"
+        else if test "$active_state" = "active"
+          set status "🔄 RUNNING"
+        else
+          set status "❌ FAILED (result: $result, exit code: $exit_code)"
+        end
 
-            last_log=$(journalctl -u "$unit" -n 1 --no-pager --output=short-iso 2>/dev/null | tail -n 1)
-            if [ -n "$last_log" ]; then
-              echo "Last Run: $last_log"
-            else
-              echo "Last Run: No recent logs found"
-            fi
-            echo "--------------------------------------------------"
-          done
-          '';
-    };
+        echo ""
+        echo "Job:     $unit"
+        echo "Status:  $status"
+
+        set last_log (journalctl -u "$unit" -n 1 --no-pager --output=short-iso 2>/dev/null | tail -n 1)
+        if test -n "$last_log"
+          echo "Last Run: $last_log"
+        else
+          echo "Last Run: No recent logs found"
+        end
+        echo "--------------------------------------------------"
+      end
+    '';
   in {
     home.packages = [
       borg_status

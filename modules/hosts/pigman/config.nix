@@ -19,10 +19,10 @@
     domains.public = null; 
     domains.local = "local";
     build = {
-      remote_worker = false;
+      remote_worker = true;
       maxJobs = 3;
       speedFactor = 2;
-      supportedFeatures = [ "kvm" "nixos-test" "big-parallel" "nvidia-gpu" ];
+      supportedFeatures = [ "kvm" "nixos-test" "big-parallel" "nvidia-gpu" "preservation" ];
       cores = 12;
     };
   };

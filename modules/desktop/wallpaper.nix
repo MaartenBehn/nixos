@@ -1,54 +1,62 @@
 {
   flake.modules.homeManager.hyprland = { pkgs, config, ... }:
     let 
-      wallpaper-picker = pkgs.writeShellScriptBin "wallpaper-picker" ''
-        hyprctl dispatch 'hl.dsp.exec_cmd("waypaper", { float = true; size = "925 615" })'
-      ''; 
+      wallpaper-picker = pkgs.writeScriptBin "wallpaper-picker" #fish
+        ''
+          #!${pkgs.fish}/bin/fish
+          hyprctl dispatch 'hl.dsp.exec_cmd("waypaper", { float = true; size = "925 615" })'
+        ''; 
 
-      save-wallpaper-for-layout = pkgs.writeShellScriptBin "save-wallpaper-for-layout" ''
-        if [ $# -eq 0 ]; then
-        echo "Post: no wallpaper arg"
-        exit
-        fi
+      save-wallpaper-for-layout = pkgs.writeScriptBin "save-wallpaper-for-layout" #fish
+        ''
+          #!${pkgs.fish}/bin/fish
+          if test (count $argv) -eq 0
+            echo "Post: no wallpaper arg"
+            exit
+          end
 
-        layout="$(current-layout)"
-        mkdir -p ~/.config/layout/
-        cd ~/.config/layout/
-        echo "$1" > "$layout-wallpaper"
-      '';
+          set layout (current-layout)
+          mkdir -p ~/.config/layout/
+          cd ~/.config/layout/
+          echo "$argv[1]" > "$layout-wallpaper"
+        '';
 
-      wallpaper-for-layout = pkgs.writeShellScriptBin "wallpaper-for-layout" ''
-        if [ $# -eq 0 ]; then
-        echo "Give a layout name"
-        exit
-        fi
+      wallpaper-for-layout = pkgs.writeScriptBin "wallpaper-for-layout" #fish
+        ''
+          #!${pkgs.fish}/bin/fish
+          if test (count $argv) -eq 0
+            echo "Give a layout name"
+            exit
+          end
 
-        file="$1-wallpaper"
+          set file "$argv[1]-wallpaper"
 
-        mkdir -p ~/.config/layout/
-        cd ~/.config/layout/
-        if [ ! -f $file ]; then
-          echo "/home/${config.my.username}/nixos/assets/wallpapers/nixos.png"
-        else 
-          cat $file
-        fi
-      '';
+          mkdir -p ~/.config/layout/
+          cd ~/.config/layout/
+          if test ! -f $file
+            echo "/home/${config.my.username}/nixos/assets/wallpapers/nixos.png"
+          else 
+            cat $file
+          end
+        '';
 
-      set-wallpaper = pkgs.writeShellScriptBin "set-wallpaper" ''
-        if [ $# -eq 0 ]; then
-        echo "Please give a path to a wallpaper file"
-        exit
-        fi
+      set-wallpaper = pkgs.writeScriptBin "set-wallpaper" #fish
+        ''
+          #!${pkgs.fish}/bin/fish
+          if test (count $argv) -eq 0
+            echo "Please give a path to a wallpaper file"
+            exit
+          end
 
-        animations=("outer" "center" "any" "wipe")
-        random_animation=''${animations[RANDOM % ''${#animations[@]}]}
+          set animations "outer" "center" "any" "wipe"
+          set random_animation $animations[(random 1 (count $animations))]
 
-        if [[ "$random_animation" == "wipe" ]]; then
-          awww img --transition-type="wipe" --transition-angle=135 $1 &
-        else
-          awww img --transition-type="$random_animation" $1 &
-        fi  
-      ''; 
+          if test "$random_animation" = "wipe"
+            awww img --transition-type="wipe" --transition-angle=135 $argv[1] &
+          else
+            awww img --transition-type="$random_animation" $argv[1] &
+          end  
+        ''; 
     in {
       home.packages = (with pkgs; [ 
         jq

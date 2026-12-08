@@ -97,38 +97,38 @@ in {
 
         secretspec_config = (pkgs.formats.toml { }).generate "secretspec.toml" secretspec_secrets;
 
-      in [(pkgs.writeShellScriptBin "secrets-build" ''
-        set -euo pipefail
-
-        SOPS_TARGET_FILE="''${1:-.sops.secretspec.yaml}"
-        TMP_JSON=$(mktemp --suffix=.json)
+      in [(pkgs.writeScriptBin "secrets-build" #fish
+      ''
+        #!${pkgs.fish}/bin/fish
+        set SOPS_TARGET_FILE $argv[1]
+        test -n "$SOPS_TARGET_FILE"; or set SOPS_TARGET_FILE .sops.secretspec.yaml
+        set TMP_JSON (mktemp --suffix=.json)
 
         cd ~/nixos
-        cleanup() {
-          cd - >/dev/null || true
+        function cleanup
+          cd - >/dev/null; or true
           rm -f "$TMP_JSON"
-        }
+        end
         trap cleanup EXIT
 
-        if [ -z "''${BW_SESSION:-}" ]; then
+        if test -z "$BW_SESSION"
           echo "==> Unlocking bitwarden"
-          export BW_SESSION
-          BW_SESSION="$(bw unlock --raw)"
-        fi
+          set -gx BW_SESSION (bw unlock --raw)
+        end
 
         echo "==> Syncing bitwarden"
         bw sync
 
         echo "==> Fetching secrets"
-        if ! secretspec export --file ${secretspec_config} --format json > "$TMP_JSON"; then
+        if not secretspec export --file ${secretspec_config} --format json > "$TMP_JSON"
           echo "Error: Failed to export secrets from secretspec." >&2
           exit 1
-        fi
+        end
 
-        if [ ! -s "$TMP_JSON" ]; then
+        if not test -s "$TMP_JSON"
           echo "Error: Received empty output from secretspec." >&2
           exit 1
-        fi
+        end
 
         echo "==> Writing secrets"
 

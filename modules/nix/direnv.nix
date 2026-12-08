@@ -1,17 +1,22 @@
 {
   flake.modules.homeManager.core = { pkgs, config, lib, ... }: 
     let 
-      init-shell = pkgs.writeShellScriptBin "init-shell" ''
-        rm .envrc || true 
-        echo 'use nix' >> .envrc && direnv allow      
+      init-shell = pkgs.writeScriptBin "init-shell" #fish
+      ''
+        #!${pkgs.fish}/bin/fish
+        rm .envrc; or true
+        echo 'use nix' >> .envrc; and direnv allow
       '';
 
-      init-devshell = pkgs.writeShellScriptBin "init-devshell" ''
+      init-devshell = pkgs.writeScriptBin "init-devshell" #fish
+      ''
+        #!${pkgs.fish}/bin/fish
         rm -f .envrc
-        INPUT_NAME=''${1:-nixpkgs}
-        SYS_REV=$(nix flake metadata "$FLAKE_PATH" --json | ${lib.getExe pkgs.jq} -r '.locks.nodes.nixpkgs.locked.rev')
+        set INPUT_NAME $argv[1]
+        test -n "$INPUT_NAME"; or set INPUT_NAME nixpkgs
+        set SYS_REV (nix flake metadata "$FLAKE_PATH" --json | ${lib.getExe pkgs.jq} -r '.locks.nodes.nixpkgs.locked.rev')
         echo "use flake . --override-input $INPUT_NAME nixpkgs/$SYS_REV" >> .envrc
-        direnv allow      
+        direnv allow
       ''; 
 
     in {

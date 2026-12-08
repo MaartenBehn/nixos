@@ -25,129 +25,145 @@
       leave_command = n: (get_layout n).leave_command;
 
       if_statments = lib.strings.concatLines (builtins.map (n: ''
-        if [ "$1" == "${n}" ]; then
+        if test "$argv[1]" = "${n}"
           hyprctl eval '${layout_lua n}'
           ${extra_command n}
-        fi
+        end
       '') layout_names);
 
       levae_if_statments = lib.strings.concatLines (builtins.map (n:
         if (leave_command n) != "" then ''
-          if [ "$layout" == "${n}" ]; then
+          if test "$layout" = "${n}"
             ${leave_command n}
-          fi
+          end
         '' else "") layout_names);
 
-      set-monitors = pkgs.writeShellScriptBin "set-monitors" ''
-        if [ $# -eq 0 ]; then
-          echo "No arg of: ${layout_names_text}"
-          exit
-        fi
+      set-monitors = pkgs.writeScriptBin "set-monitors" #fish
+        ''
+          #!${pkgs.fish}/bin/fish
+          if test (count $argv) -eq 0
+            echo "No arg of: ${layout_names_text}"
+            exit
+          end
 
-        layout=$(current-layout)
-        ${levae_if_statments}
+          set layout (current-layout)
+          ${levae_if_statments}
 
-        ${if_statments}
-      '';
+          ${if_statments}
+        '';
 
-      set-monitors-present = pkgs.writeShellScriptBin "set-monitors-present" ''
-        if [ $# -eq 0 ]; then
-          echo "Must give main monitor as arg"
-          exit
-        fi
+      set-monitors-present = pkgs.writeScriptBin "set-monitors-present" #fish
+        ''
+          #!${pkgs.fish}/bin/fish
+          if test (count $argv) -eq 0
+            echo "Must give main monitor as arg"
+            exit
+          end
 
-        other=$(hyprctl monitors all -j | jq -r --arg main "$1" '[.[].name] | map(select(. != $main)) | .[]')
-        first=$(printf "%s\n" "$other" | head -n 1)
-        tail=$(printf "%s\n" "$other" | tail -n +2)
-        echo "Selcted present monitor: $first"
+          set other (hyprctl monitors all -j | jq -r --arg main "$argv[1]" '[.[].name] | map(select(. != $main)) | .[]')
+          set first (printf "%s\n" "$other" | head -n 1)
+          set tail (printf "%s\n" "$other" | tail -n +2)
+          echo "Selcted present monitor: $first"
 
-        hyprctl eval "hl.monitor({ output = \"$first\", mode = \"highres\", position = \"auto\", scale = 1 })"
-        hyprctl eval "hl.monitor({ output = \"$1\", mode = \"highres\", position = \"auto\", scale = 1, mirror = \"$first\" })"
+          hyprctl eval "hl.monitor({ output = \"$first\", mode = \"highres\", position = \"auto\", scale = 1 })"
+          hyprctl eval "hl.monitor({ output = \"$argv[1]\", mode = \"highres\", position = \"auto\", scale = 1, mirror = \"$first\" })"
 
-        while IFS= read -r line; do
-          [ -z "$line" ] && continue
-          echo "Also mirroring: $line"
-          hyprctl eval "hl.monitor({ output = \"$line\", mode = \"highres\", position = \"auto\", scale = 1, mirror = \"$first\" })"
-        done <<< "$tail"
-      '';
+          for line in $tail
+            if test -z "$line"; continue; end
+            echo "Also mirroring: $line"
+            hyprctl eval "hl.monitor({ output = \"$line\", mode = \"highres\", position = \"auto\", scale = 1, mirror = \"$first\" })"
+          end
+        '';
 
-      disable-other-monitors = pkgs.writeShellScriptBin "disable-other-monitors" ''
-        if [ $# -eq 0 ]; then
-          echo "Must give main monitor as arg"
-          exit
-        fi
+      disable-other-monitors = pkgs.writeScriptBin "disable-other-monitors" #fish
+        ''
+          #!${pkgs.fish}/bin/fish
+          if test (count $argv) -eq 0
+            echo "Must give main monitor as arg"
+            exit
+          end
 
-        other=$(hyprctl monitors all -j | jq -r --arg main "$1" '[.[].name] | map(select(. != $main)) | .[]')
+          set other (hyprctl monitors all -j | jq -r --arg main "$argv[1]" '[.[].name] | map(select(. != $main)) | .[]')
 
-        while IFS= read -r line; do
-          [ -z "$line" ] && continue
-          echo "Disabling: $line"
-          hyprctl eval "hl.monitor({ output = \"$line\", disabled = true })"
-        done <<< "$other"
-      '';
+          for line in $other
+            if test -z "$line"; continue; end
+            echo "Disabling: $line"
+            hyprctl eval "hl.monitor({ output = \"$line\", disabled = true })"
+          end
+        '';
 
-      disable-all-monitors = pkgs.writeShellScriptBin "disable-all-monitors" ''
-        monitors=$(hyprctl monitors all -j | jq -r '.[].name')
+      disable-all-monitors = pkgs.writeScriptBin "disable-all-monitors" #fish
+        ''
+          #!${pkgs.fish}/bin/fish
+          set monitors (hyprctl monitors all -j | jq -r '.[].name')
 
-        while IFS= read -r line; do
-          [ -z "$line" ] && continue
-          echo "Disabling: $line"
-          hyprctl eval "hl.monitor({ output = \"$line\", disabled = true })"
-        done <<< "$monitors"
-      '';
+          for line in $monitors
+            if test -z "$line"; continue; end
+            echo "Disabling: $line"
+            hyprctl eval "hl.monitor({ output = \"$line\", disabled = true })"
+          end
+        '';
 
-      set-other-monitors-auto = pkgs.writeShellScriptBin "set-other-monitors-auto" ''
-        if [ $# -eq 0 ]; then
-          echo "Must give main monitor as arg"
-          exit
-        fi
+      set-other-monitors-auto = pkgs.writeScriptBin "set-other-monitors-auto" #fish
+        ''
+          #!${pkgs.fish}/bin/fish
+          if test (count $argv) -eq 0
+            echo "Must give main monitor as arg"
+            exit
+          end
 
-        other=$(hyprctl monitors all -j | jq -r --arg main "$1" '[.[].name] | map(select(. != $main)) | .[]')
+          set other (hyprctl monitors all -j | jq -r --arg main "$argv[1]" '[.[].name] | map(select(. != $main)) | .[]')
 
-        while IFS= read -r line; do
-          [ -z "$line" ] && continue
-          echo "Auto: $line"
-          hyprctl eval "hl.monitor({ output = \"$line\", mode = \"highres\", position = \"auto\", scale = 1 })"
-        done <<< "$other"
-      '';
+          for line in $other
+            if test -z "$line"; continue; end
+            echo "Auto: $line"
+            hyprctl eval "hl.monitor({ output = \"$line\", mode = \"highres\", position = \"auto\", scale = 1 })"
+          end
+        '';
 
-      current-layout = pkgs.writeShellScriptBin "current-layout" ''
-        mkdir -p ~/.config/layout/
-        cd ~/.config/layout/
-        if [ ! -f "current_layout" ]; then
-          echo "${config.layouts.initial}"
-        else
-          cat current_layout
-        fi
-      '';
+      current-layout = pkgs.writeScriptBin "current-layout" #fish
+        ''
+          #!${pkgs.fish}/bin/fish
+          mkdir -p ~/.config/layout/
+          cd ~/.config/layout/
+          if test ! -f "current_layout"
+            echo "${config.layouts.initial}"
+          else
+            cat current_layout
+          end
+        '';
 
-      set-layout = pkgs.writeShellScriptBin "set-layout" ''
-        if [ $# -eq 0 ]; then
-          echo "No layout arg"
-          exit
-        fi
+      set-layout = pkgs.writeScriptBin "set-layout" #fish
+        ''
+          #!${pkgs.fish}/bin/fish
+          if test (count $argv) -eq 0
+            echo "No layout arg"
+            exit
+          end
 
-        set-monitors $1
-        sleep 2
+          set-monitors $argv[1]
+          sleep 2
 
-        wallpaper="$(wallpaper-for-layout $1)"
-        set-wallpaper $wallpaper
+          set wallpaper (wallpaper-for-layout $argv[1])
+          set-wallpaper $wallpaper
 
-        mkdir -p ~/.config/layout/
-        cd ~/.config/layout/
-        echo "$1" > "current_layout"
-      '';
+          mkdir -p ~/.config/layout/
+          cd ~/.config/layout/
+          echo "$argv[1]" > "current_layout"
+        '';
 
-      guess-layout = pkgs.writeShellScriptBin "guess-layout" ''
-        l=$(current-layout)
+      guess-layout = pkgs.writeScriptBin "guess-layout" #fish
+        ''
+          #!${pkgs.fish}/bin/fish
+          set l (current-layout)
 
-        if [[ $l != "extend" ]]; then
-          set-layout $l
-          exit
-        fi
+          if test "$l" != "extend"
+            set-layout $l
+            exit
+          end
 
-        set-layout "home"
-      '';
+          set-layout "home"
+        '';
 
       # ---------- option types ----------
       monitorType = lib.types.submodule {

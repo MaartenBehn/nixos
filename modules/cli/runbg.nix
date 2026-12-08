@@ -1,21 +1,24 @@
 {
   flake.modules.homeManager.cli = { pkgs, ... }: {
     home.packages = with pkgs; [
-      (writeShellScriptBin "runbg" '' 
-        [ $# -eq 0 ] && { # $# is number of args
-            echo "$(basename $0): missing command" >&2
+      (writeScriptBin "runbg" #fish
+      ''
+        #!${pkgs.fish}/bin/fish
+        if test (count $argv) -eq 0 # $# is number of args
+            echo (basename (status filename))": missing command" >&2
             exit 1
-        }
-        prog="$(which "$1")" # see below
-        [ -z "$prog" ] && {
-            echo "$(basename $0): unknown command: $1" >&2
+        end
+        set prog (which "$argv[1]") # see below
+        if test -z "$prog"
+            echo (basename (status filename))": unknown command: $argv[1]" >&2
             exit 1
-        }
-        shift                          # remove $1, now $prog, from args
-        tty -s && exec < /dev/null     # if stdin is a terminal, redirect from null
-        tty -s <&1 && exec > /dev/null # if stdout is a terminal, redirect to null
-        tty -s <&2 && exec 2>&1        # stderr to stdout (which might not be null)
-        "$prog" "$@" &                 # $@ is all args    
+        end
+        set -e argv[1]                 # remove $1, now $prog, from args
+        set -l cmd "$prog" (string escape -- $argv)
+        tty -s; and set cmd $cmd "<" /dev/null     # if stdin is a terminal, redirect from null
+        tty -s <&1; and set cmd $cmd ">" /dev/null # if stdout is a terminal, redirect to null
+        tty -s <&2; and set cmd $cmd "2>&1"        # stderr to stdout (which might not be null)
+        eval $cmd &                    # $@ is all args
       '')
     ];
   };

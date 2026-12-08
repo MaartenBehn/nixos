@@ -47,50 +47,52 @@
         echo "${text}" > ${path}
       '');
 
-      wallJumpScript = pkgs.writeShellScriptBin "rw-walljump" ''
-        STATE_FILE="/tmp/rw_walljump.lock"
+      wallJumpScript = pkgs.writeScriptBin "rw-walljump" #fish
+      ''
+        #!${pkgs.fish}/bin/fish
+        set STATE_FILE "/tmp/rw_walljump.lock"
 
-        if [ -f "$STATE_FILE" ]; then
+        if test -f "$STATE_FILE"
           rm -f "$STATE_FILE"
           exit 0
-        fi
+        end
 
         touch "$STATE_FILE"
         trap 'rm -f "$STATE_FILE"' EXIT
 
         # ydotool key codes: Space = 57, Left = 105, Right = 106
-        KEY_SPACE="57"
-        KEY_LEFT="30"
-        KEY_RIGHT="32"
+        set KEY_SPACE "57"
+        set KEY_LEFT "30"
+        set KEY_RIGHT "32"
 
-        while [ -f "$STATE_FILE" ]; do
+        while test -f "$STATE_FILE"
           # Jump Left
-          ${pkgs.ydotool}/bin/ydotool key "''${KEY_SPACE}:1"
+          ${pkgs.ydotool}/bin/ydotool key "$KEY_SPACE:1"
           sleep 0.01
-          ${pkgs.ydotool}/bin/ydotool key "''${KEY_LEFT}:1"
+          ${pkgs.ydotool}/bin/ydotool key "$KEY_LEFT:1"
           sleep 0.01
-          ${pkgs.ydotool}/bin/ydotool key "''${KEY_SPACE}:0"
+          ${pkgs.ydotool}/bin/ydotool key "$KEY_SPACE:0"
           
-          [ ! -f "$STATE_FILE" ] && break
+          if not test -f "$STATE_FILE"; break; end
           sleep 0.3
-          ${pkgs.ydotool}/bin/ydotool key "''${KEY_LEFT}:0"
+          ${pkgs.ydotool}/bin/ydotool key "$KEY_LEFT:0"
           
-          [ ! -f "$STATE_FILE" ] && break
+          if not test -f "$STATE_FILE"; break; end
 
           # Jump Right
-          ${pkgs.ydotool}/bin/ydotool key "''${KEY_SPACE}:1"
+          ${pkgs.ydotool}/bin/ydotool key "$KEY_SPACE:1"
           sleep 0.01
-          ${pkgs.ydotool}/bin/ydotool key "''${KEY_RIGHT}:1"
+          ${pkgs.ydotool}/bin/ydotool key "$KEY_RIGHT:1"
           sleep 0.01
-          ${pkgs.ydotool}/bin/ydotool key "''${KEY_SPACE}:0"
+          ${pkgs.ydotool}/bin/ydotool key "$KEY_SPACE:0"
           
-          [ ! -f "$STATE_FILE" ] && break
+          if not test -f "$STATE_FILE"; break; end
           sleep 0.3
-          ${pkgs.ydotool}/bin/ydotool key "''${KEY_RIGHT}:0"
-        done
+          ${pkgs.ydotool}/bin/ydotool key "$KEY_RIGHT:0"
+        end
 
         # Ensure all keys are released on toggle exit
-        ${pkgs.ydotool}/bin/ydotool key "''${KEY_SPACE}:0" "''${KEY_LEFT}:0" "''${KEY_RIGHT}:0"
+        ${pkgs.ydotool}/bin/ydotool key "$KEY_SPACE:0" "$KEY_LEFT:0" "$KEY_RIGHT:0"
       '';
 
     in {

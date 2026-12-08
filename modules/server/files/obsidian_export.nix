@@ -292,35 +292,49 @@ layout:
       text = config;
     };
 
-    valid_check = pkgs.writeShellScriptBin "valid_check" ''
-      if [ ! -d "/srv/obsidian_export" ]; then
-        cd /srv 
+    valid_check = pkgs.writeScriptBin "valid_check" #fish
+    ''
+      #!${pkgs.fish}/bin/fish
+      if not test -d "/srv/obsidian_export"
+        cd /srv
         git clone https://github.com/MaartenBehn/obsidian_export.git
-        chown -R obsidian_export:nginx /srv/obsidian_export 
-      fi
+        chown -R obsidian_export:nginx /srv/obsidian_export
+      end
     '';
-    init = pkgs.writeShellScriptBin "init" ''
-      cd /srv/obsidian_export 
+    init = pkgs.writeScriptBin "init" #fish
+    ''
+      #!${pkgs.fish}/bin/fish
+      cd /srv/obsidian_export
       git clone https://github.com/jackyzha0/quartz.git
 
       cd ..
       rustup default stable
       git pull
     '';
-    update = pkgs.writeShellScriptBin "update" ''
-      cd /srv/obsidian_export 
+    update = pkgs.writeScriptBin "update" #fish
+    ''
+      #!${pkgs.fish}/bin/fish
+      cd /srv/obsidian_export
 
-      export PATH=$PATH:''${CARGO_HOME:-~/.cargo}/bin
-      export PATH=$PATH:''${RUSTUP_HOME:-~/.rustup}/toolchains/$RUSTC_VERSION-x86_64-unknown-linux-gnu/bin/
+      if set -q CARGO_HOME
+        set -gx PATH $PATH $CARGO_HOME/bin
+      else
+        set -gx PATH $PATH ~/.cargo/bin
+      end
+      if set -q RUSTUP_HOME
+        set -gx PATH $PATH $RUSTUP_HOME/toolchains/$RUSTC_VERSION-x86_64-unknown-linux-gnu/bin/
+      else
+        set -gx PATH $PATH ~/.rustup/toolchains/$RUSTC_VERSION-x86_64-unknown-linux-gnu/bin/
+      end
 
-      cargo run 
+      cargo run
 
       cd quartz
       npm i
       rm -f ./quartz.config.yaml
       cp ${config_file} ./quartz.config.yaml
 
-      npx quartz build  
+      npx quartz build
       ''; 
   in {
     users.groups.notes.members = [ "obsidian_export" "stroby" ];

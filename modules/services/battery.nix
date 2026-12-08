@@ -7,53 +7,55 @@
 
   flake.modules.homeManager.battery-hyprland-notifications = { pkgs, config, ... }:
     let
-      battery_monitor = pkgs.writeShellScriptBin "battery_monitor" ''
-        BATTERY=$(upower -e | grep -i battery | head -1)
-        NOTIFIED_15=false
-        NOTIFIED_10=false
-        NOTIFIED_5=false
+      battery_monitor = pkgs.writeScriptBin "battery_monitor" #fish
+      ''
+        #!${pkgs.fish}/bin/fish
+        set BATTERY (upower -e | grep -i battery | head -1)
+        set NOTIFIED_15 false
+        set NOTIFIED_10 false
+        set NOTIFIED_5 false
 
-        while true; do
-          LEVEL=$(upower -i "$BATTERY" | grep percentage | grep -oP '\d+')
-          STATE=$(upower -i "$BATTERY" | grep state | awk '{print $2}')
+        while true
+          set LEVEL (upower -i "$BATTERY" | grep percentage | grep -oP '\d+')
+          set STATE (upower -i "$BATTERY" | grep state | awk '{print $2}')
 
-          if [ "$STATE" = "discharging" ]; then
-            if [ "$LEVEL" -le 5 ] && [ "$NOTIFIED_5" = false ]; then
+          if test "$STATE" = discharging
+            if test "$LEVEL" -le 5; and test "$NOTIFIED_5" = false
               notify-send \
               --urgency=critical \
               --app-name="Power Monitor" \
               "Battery Critical" \
               "Battery at $LEVEL%. Plug in now!"
-              NOTIFIED_5=true
-              NOTIFIED_10=true
-              NOTIFIED_15=true
+              set NOTIFIED_5 true
+              set NOTIFIED_10 true
+              set NOTIFIED_15 true
 
-            elif [ "$LEVEL" -le 10 ] && [ "$NOTIFIED_10" = false ]; then
+            else if test "$LEVEL" -le 10; and test "$NOTIFIED_10" = false
               notify-send \
               --urgency=normal \
               --app-name="Power Monitor" \
               "Battery Low" \
               "Battery at $LEVEL%."
-              NOTIFIED_10=true
-              NOTIFIED_15=true
+              set NOTIFIED_10 true
+              set NOTIFIED_15 true
 
-            elif [ "$LEVEL" -le 15 ] && [ "$NOTIFIED_15" = false ]; then
+            else if test "$LEVEL" -le 15; and test "$NOTIFIED_15" = false
               notify-send \
               --urgency=low \
               --app-name="Power Monitor" \
               "Battery Warning" \
               "Battery at $LEVEL%."
-              NOTIFIED_15=true
-            fi
+              set NOTIFIED_15 true
+            end
           else
             # Reset all flags when charging or full
-            NOTIFIED_15=false
-            NOTIFIED_10=false
-            NOTIFIED_5=false
-          fi
+            set NOTIFIED_15 false
+            set NOTIFIED_10 false
+            set NOTIFIED_5 false
+          end
 
           sleep 60
-        done  
+        end
       '';
     in {
 
@@ -69,38 +71,39 @@
     };
 
     flake.modules.nixos.battery-server-notifications = { pkgs, ... }: let
-      batteryListener = pkgs.writeShellScriptBin "battery-listener" ''
-        #!/bin/bash
+      batteryListener = pkgs.writeScriptBin "battery-listener" #fish
+      ''
+        #!${pkgs.fish}/bin/fish
 
         # Get battery path
-        BAT_PATH=$(upower -e | grep BAT)
+        set BAT_PATH (upower -e | grep BAT)
 
         # Initialize last sent 10% step
-        NEXT_SENT=100
+        set NEXT_SENT 100
 
         # Poll interval in seconds
-        INTERVAL=30
+        set INTERVAL 30
 
-        while true; do
-          BAT_INFO=$(upower -i "$BAT_PATH")
-          PERC=$(echo "$BAT_INFO" | awk '/percentage/ {gsub("%",""); print $2}')
-          STATE=$(echo "$BAT_INFO" | awk '/state/ {print $2}')
+        while true
+          set BAT_INFO (upower -i "$BAT_PATH")
+          set PERC (echo "$BAT_INFO" | awk '/percentage/ {gsub("%",""); print $2}')
+          set STATE (echo "$BAT_INFO" | awk '/state/ {print $2}')
 
           echo "$STATE $PERC%"
 
-          if [ "$STATE" = "discharging" ]; then
+          if test "$STATE" = discharging
 
-            if [ "$PERC" -le "$NEXT_SENT" ] && [ "$PERC" -le 98 ]; then
+            if test "$PERC" -le "$NEXT_SENT"; and test "$PERC" -le 98
               curl -s http://localhost:8090/status -d "Server Power at $PERC%"
-              NEXT_SENT=$((PERC - 10))
-            fi 
-          else 
-            NEXT_SENT=$((PERC - 10))
-          fi
+              set NEXT_SENT (math "$PERC - 10")
+            end
+          else
+            set NEXT_SENT (math "$PERC - 10")
+          end
 
           # Wait before next check
           sleep $INTERVAL
-        done  
+        end
         '';
     in {
       systemd.services.batteryListener = {

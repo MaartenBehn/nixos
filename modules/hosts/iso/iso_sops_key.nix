@@ -46,21 +46,28 @@ in {
   flake.modules.homeManager.iso = { pkgs, config, ... }: {
     home.packages = [
 
-      (pkgs.writeShellScriptBin "secrets-key-copy" ''
-        set -euo pipefail
+      (pkgs.writeScriptBin "secrets-key-copy" #fish
+      ''
+        #!${pkgs.fish}/bin/fish
 
-        HOST="''${1:-}"
-        TARGET_FILE="''${2:-/mnt/persistent/var/lib/sops-nix/key.txt}"
+        set -l HOST ""
+        if set -q argv[1]
+          set HOST $argv[1]
+        end
+        set -l TARGET_FILE /mnt/persistent/var/lib/sops-nix/key.txt
+        if set -q argv[2]
+          set TARGET_FILE $argv[2]
+        end
 
-        if [ -z "$HOST" ]; then
+        if test -z "$HOST"
           echo "Usage: secrets-key-copy <hostname> [target_file]"
           echo "Example: secrets-key-copy pigman /mnt/var/lib/sops-nix/key.txt"
           exit 1
-        fi
+        end
 
-        mkdir -p "$(dirname "$TARGET_FILE")"
-        chmod 700 "$(dirname "$TARGET_FILE")"
-        cp /run/secrets/''${HOST}_sops_key $TARGET_FILE 
+        mkdir -p (dirname "$TARGET_FILE")
+        chmod 700 (dirname "$TARGET_FILE")
+        cp /run/secrets/"$HOST"_sops_key $TARGET_FILE 
         chmod 0400 "$TARGET_FILE"
         
         echo "==> Age key written to $TARGET_FILE"

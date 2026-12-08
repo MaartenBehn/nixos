@@ -20,56 +20,65 @@
         indicator_height = "2px";
       };
 
-      scrolling_output = pkgs.writeShellScriptBin "scrolling_output" ''
-        trigger() {
-          ACTIVE_WORKSPACE="$(hyprctl monitors -j | jq --arg WAYBAR_OUTPUT_NAME "$WAYBAR_OUTPUT_NAME" '.[] | select(.name == $WAYBAR_OUTPUT_NAME) | .activeWorkspace.id')"
-          ACTIVE_WINDOW="$(hyprctl workspaces -j | jq -j --arg ACTIVE_WORKSPACE "$ACTIVE_WORKSPACE" '.[] | select(.id == ($ACTIVE_WORKSPACE | tonumber)) | .lastwindow')"
-          hyprctl clients -j | jq -j --arg ACTIVE_WORKSPACE "$ACTIVE_WORKSPACE" --arg ACTIVE_WINDOW "$ACTIVE_WINDOW" '[ .[] | select(.workspace.id == ($ACTIVE_WORKSPACE | tonumber)) ] 
-          | group_by(.at.[0]) 
-          | [.[] | {
-          at: .[0].at.[0], 
-          titles: [.[] | (if .title | length > 12 then .title[:9] + "..." else .title end)], 
-          active: any(.; .[].address == $ACTIVE_WINDOW) 
-          }] 
-          | sort_by(.at)[] 
-          | "<span" 
-          + (if .active then " foreground=\"#FE8019\"" else "" end)
-          + "> "
-          + (if .titles | length > 1 then "[" else "" end) 
-          + ( .titles | join(" ")) 
-          + (if .titles | length > 1 then "]" else "" end) 
-          + " </span>"'    
-          echo ""
-        }
+      scrolling_output = pkgs.writeScriptBin "scrolling_output" #fish
+        ''
+          #!${pkgs.fish}/bin/fish
+          function trigger
+            set ACTIVE_WORKSPACE (hyprctl monitors -j | jq --arg WAYBAR_OUTPUT_NAME "$WAYBAR_OUTPUT_NAME" '.[] | select(.name == $WAYBAR_OUTPUT_NAME) | .activeWorkspace.id')
+            set ACTIVE_WINDOW (hyprctl workspaces -j | jq -j --arg ACTIVE_WORKSPACE "$ACTIVE_WORKSPACE" '.[] | select(.id == ($ACTIVE_WORKSPACE | tonumber)) | .lastwindow')
+            hyprctl clients -j | jq -j --arg ACTIVE_WORKSPACE "$ACTIVE_WORKSPACE" --arg ACTIVE_WINDOW "$ACTIVE_WINDOW" '[ .[] | select(.workspace.id == ($ACTIVE_WORKSPACE | tonumber)) ] 
+            | group_by(.at.[0]) 
+            | [.[] | {
+            at: .[0].at.[0], 
+            titles: [.[] | (if .title | length > 12 then .title[:9] + "..." else .title end)], 
+            active: any(.; .[].address == $ACTIVE_WINDOW) 
+            }] 
+            | sort_by(.at)[] 
+            | "<span" 
+            + (if .active then " foreground=\"#FE8019\"" else "" end)
+            + "> "
+            + (if .titles | length > 1 then "[" else "" end) 
+            + ( .titles | join(" ")) 
+            + (if .titles | length > 1 then "]" else "" end) 
+            + " </span>"'    
+            echo ""
+          end
 
-        handle() {
-          case $1 in
-          activewindow*) trigger ;;
-          workspace*) trigger ;;
-          movewindow*) trigger ;;
-          esac
-        }
+          function handle
+            switch $argv[1]
+            case 'activewindow*'
+              trigger
+            case 'workspace*'
+              trigger
+            case 'movewindow*'
+              trigger
+            end
+          end
 
-        socat -U - UNIX-CONNECT:$XDG_RUNTIME_DIR/hypr/$HYPRLAND_INSTANCE_SIGNATURE/.socket2.sock | while read -r line; do handle "$line"; done
+          socat -U - UNIX-CONNECT:$XDG_RUNTIME_DIR/hypr/$HYPRLAND_INSTANCE_SIGNATURE/.socket2.sock | while read line
+            handle "$line"
+          end
         '';
 
-        gpu_usage = pkgs.writeShellScriptBin "gpu_usage" ''
-          nvtop -s | jq -r '[
-            (.[0].gpu_util 
-            | if . != null then (. 
-            | rtrimstr("%") 
-            | tonumber
-            ) else null end), 
-            (.[0].gpu_clock 
-            | if . != null then (. 
-            | rtrimstr("MHz") 
-            | tonumber 
-            | (. / 1500) * 100
-            ) else null end)] 
-            | .[] 
-            | select(. != null) 
-            | round' | head -n 1; 
-        '';
+        gpu_usage = pkgs.writeScriptBin "gpu_usage" #fish
+          ''
+            #!${pkgs.fish}/bin/fish
+            nvtop -s | jq -r '[
+              (.[0].gpu_util 
+              | if . != null then (. 
+              | rtrimstr("%") 
+              | tonumber
+              ) else null end), 
+              (.[0].gpu_clock 
+              | if . != null then (. 
+              | rtrimstr("MHz") 
+              | tonumber 
+              | (. / 1500) * 100
+              ) else null end)] 
+              | .[] 
+              | select(. != null) 
+              | round' | head -n 1; 
+          '';
 
         interface_names = builtins.attrNames osConfig.networking.wg-quick.interfaces;
         none_and_interface_names = ["none"] ++ interface_names;
@@ -77,47 +86,52 @@
         interface_names_string = to_quoted_string interface_names;
         none_and_interface_names_string = to_quoted_string none_and_interface_names;
 
-        vpn_status = pkgs.writeShellScriptBin "vpn_status" ''
-          ACTIVE=""
-          
-          for iface in ${interface_names_string}; do
-            if systemctl is-active --quiet "wg-quick-$iface.service"; then
-              ACTIVE="$iface"
-              break
-            fi
-          done
+        vpn_status = pkgs.writeScriptBin "vpn_status" #fish
+          ''
+            #!${pkgs.fish}/bin/fish
+            set ACTIVE ""
+            
+            for iface in ${interface_names_string}
+              if systemctl is-active --quiet "wg-quick-$iface.service"
+                set ACTIVE "$iface"
+                break
+              end
+            end
 
-          if [ -z "$ACTIVE" ]; then
-            echo '{"text": "󰦞 ", "alt": "off", "tooltip": "VPN: Disconnected", "class": "disconnected"}'
-          else
-            echo "{\"text\": \"$ACTIVE\", \"alt\": \"$ACTIVE\", \"tooltip\": \"VPN Active: $ACTIVE\", \"class\": \"connected\"}"
-          fi
-        '';
-        vpn_cycle = pkgs.writeShellScriptBin "vpn_cycle" ''
-          ACTIVE="none"
+            if test -z "$ACTIVE"
+              echo '{"text": "󰦞 ", "alt": "off", "tooltip": "VPN: Disconnected", "class": "disconnected"}'
+            else
+              echo "{\"text\": \"$ACTIVE\", \"alt\": \"$ACTIVE\", \"tooltip\": \"VPN Active: $ACTIVE\", \"class\": \"connected\"}"
+            end
+          '';
+        vpn_cycle = pkgs.writeScriptBin "vpn_cycle" #fish
+          ''
+            #!${pkgs.fish}/bin/fish
+            set ACTIVE "none"
 
-          for iface in ${interface_names_string}; do
-            if systemctl is-active --quiet "wg-quick-$iface.service"; then
-              ACTIVE="$iface"
-              sudo systemctl stop "wg-quick-$iface.service"
-              break
-            fi
-          done
+            for iface in ${interface_names_string}
+              if systemctl is-active --quiet "wg-quick-$iface.service"
+                set ACTIVE "$iface"
+                sudo systemctl stop "wg-quick-$iface.service"
+                break
+              end
+            end
 
-          CYCLE_ORDER=( ${none_and_interface_names_string} )
-          NEXT="none"
-          for i in "''${!CYCLE_ORDER[@]}"; do
-            if [[ "''${CYCLE_ORDER[$i]}" == "$ACTIVE" ]]; then
-              NEXT_INDEX=$(( (i + 1) % ''${#CYCLE_ORDER[@]} ))
-              NEXT="''${CYCLE_ORDER[$NEXT_INDEX]}"
-              break
-            fi
-          done
+            set CYCLE_ORDER ${none_and_interface_names_string}
+            set CYCLE_LEN (count $CYCLE_ORDER)
+            set NEXT "none"
+            for i in (seq $CYCLE_LEN)
+              if test "$CYCLE_ORDER[$i]" = "$ACTIVE"
+                set NEXT_INDEX (math "($i % $CYCLE_LEN) + 1")
+                set NEXT "$CYCLE_ORDER[$NEXT_INDEX]"
+                break
+              end
+            end
 
-          if [ "$NEXT" != "none" ]; then
-            sudo systemctl start "wg-quick-$NEXT.service"
-          fi
-        '';
+            if test "$NEXT" != "none"
+              sudo systemctl start "wg-quick-$NEXT.service"
+            end
+          '';
     in {
       home.packages = (with pkgs; [
         jq

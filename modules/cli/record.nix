@@ -4,130 +4,127 @@
       zenity
       ffmpeg
       gifsicle
-      (writeShellScriptBin "record" '' 
-        TMP_FILE_UNOPTIMIZED="/tmp/recording_unoptimized.gif"
-        TMP_PALETTE_FILE="/tmp/palette.png"
-        TMP_MP4_FILE="/tmp/recording.mp4"
-        TMP_GIF_RESULT="/tmp/gif_result"
-        APP_NAME="Recorder"
+      (writeScriptBin "record" #fish
+      ''
+        #!${pkgs.fish}/bin/fish
+        set TMP_FILE_UNOPTIMIZED "/tmp/recording_unoptimized.gif"
+        set TMP_PALETTE_FILE "/tmp/palette.png"
+        set TMP_MP4_FILE "/tmp/recording.mp4"
+        set TMP_GIF_RESULT "/tmp/gif_result"
+        set APP_NAME "Recorder"
 
-        OUT_DIR="$HOME/Videos"
-        filename=$(date +"%Y-%m-%d_%H-%M-%S")
-        FILENAME="$OUT_DIR/$filename."
+        set OUT_DIR "$HOME/Videos"
+        set filename (date +"%Y-%m-%d_%H-%M-%S")
+        set FILENAME "$OUT_DIR/$filename."
 
-        if [ ! -d "$OUT_DIR" ]; then
+        if not test -d "$OUT_DIR"
             mkdir -p "$OUT_DIR"
-        fi
+        end
 
-        is_recorder_running() {
+        function is_recorder_running
             pgrep -x wf-recorder > /dev/null
-        }
+        end
 
-        convert_to_gif() {
+        function convert_to_gif
             ffmpeg -i "$TMP_MP4_FILE" -filter_complex "[0:v] palettegen" "$TMP_PALETTE_FILE"
             ffmpeg -i "$TMP_MP4_FILE" -i "$TMP_PALETTE_FILE" -filter_complex "[0:v] fps=10,scale=1400:-1,setpts=0.5*PTS [new];[new][1:v] paletteuse" "$TMP_FILE_UNOPTIMIZED"
-            if [ -f "$TMP_PALETTE_FILE" ]; then
+            if test -f "$TMP_PALETTE_FILE"
                 rm "$TMP_PALETTE_FILE"
-            fi
-            if [ -f "$TMP_MP4_FILE" ]; then
+            end
+            if test -f "$TMP_MP4_FILE"
                 rm "$TMP_MP4_FILE"
-            fi
+            end
             gifsicle -O3 --lossy=100 -i "$TMP_FILE_UNOPTIMIZED" -o "$TMP_GIF_RESULT"
-            if [ -f "$TMP_FILE_UNOPTIMIZED" ]; then
+            if test -f "$TMP_FILE_UNOPTIMIZED"
                 rm "$TMP_FILE_UNOPTIMIZED"
-            fi
-        }
+            end
+        end
 
-        notify() {
-            notify-send -a "$APP_NAME" "$1" "$2" -t 5000
-        }
+        function notify
+            notify-send -a "$APP_NAME" "$argv[1]" "$argv[2]" -t 5000
+        end
 
-        screen() {
+        function screen
             notify "Starting Recording" "Your screen is being recorded"
             timeout 600 wf-recorder -F format=rgb24 -x rgb24 -p qp=0 -p crf=0 -p preset=slow -c libx264rgb -f "$TMP_MP4_FILE"
-        }
+        end
 
-        area() {
-            GEOMETRY=$(slurp)
-            if [[ ! -z "$GEOMETRY" ]]; then
+        function area
+            set GEOMETRY (slurp)
+            if test -n "$GEOMETRY"
                 notify "Starting Recording" "Your screen is being recorded"
                 timeout 600 wf-recorder -F format=rgb24 -x rgb24 -p qp=0 -p crf=0 -p preset=slow -c libx264rgb -g "$GEOMETRY" -f "$TMP_MP4_FILE"
-            fi
-        }
+            end
+        end
 
-        gif() {
+        function gif
             touch /tmp/recording_gif
             area
-        }
+        end
 
-        stop() {
-            if is_recorder_running; then
-                kill $(pgrep -x wf-recorder)
+        function stop
+            if is_recorder_running
+                kill (pgrep -x wf-recorder)
 
-                if [[ -f /tmp/recording_gif ]]; then
+                if test -f /tmp/recording_gif
                     notify "Stopped Recording" "Starting GIF conversion phase..."
-                    FILENAME+="gif"
+                    set FILENAME "$FILENAME""gif"
                     convert_to_gif
-                    SavePath=$(zenity --file-selection --save --file-filter=*.gif --filename="$OUT_DIR"'/.gif')
-                    if [ "$SavePath" == "" ]; then
-                        SavePath="$FILENAME"
-                    fi
-                    [[ $SavePath =~ \.gif$ ]] || SavePath+='.gif'
+                    set SavePath (zenity --file-selection --save --file-filter='*.gif' --filename="$OUT_DIR/.gif")
+                    if test -z "$SavePath"
+                        set SavePath "$FILENAME"
+                    end
+                    string match -q '*.gif' "$SavePath"; or set SavePath "$SavePath.gif"
                     mv $TMP_GIF_RESULT $SavePath
                     wl-copy -t image/png < $SavePath
                     notify "GIF conversion completed" "GIF saved to $SavePath"
                 else
-                    FILENAME+="mp4"
-                    SavePath=$(zenity --file-selection --save --file-filter=*.mp4 --filename="$OUT_DIR"'/.mp4')
-                    if [ "$SavePath" == "" ]; then
-                        SavePath="$FILENAME"
-                    fi
-                    [[ $SavePath =~ \.mp4$ ]] || SavePath+='.mp4'
+                    set FILENAME "$FILENAME""mp4"
+                    set SavePath (zenity --file-selection --save --file-filter='*.mp4' --filename="$OUT_DIR/.mp4")
+                    if test -z "$SavePath"
+                        set SavePath "$FILENAME"
+                    end
+                    string match -q '*.mp4' "$SavePath"; or set SavePath "$SavePath.mp4"
                     mv $TMP_MP4_FILE $SavePath
                     wl-copy -t video/mp4 < $SavePath
                     notify "Stopped Recording" "Video saved to $SavePath"
-                fi
+                end
 
-                [[ -f $TMP_FILE_UNOPTIMIZED ]] && rm -f "$TMP_FILE_UNOPTIMIZED"
-                [[ -f $TMP_PALETTE_FILE ]] && rm -f "$TMP_PALETTE_FILE"
-                [[ -f $TMP_GIF_RESULT ]] && rm -f "$TMP_GIF_RESULT"
-                [[ -f $TMP_MP4_FILE ]] && rm -f "$TMP_MP4_FILE"
-                [[ -f /tmp/recording_gif ]] && rm -f /tmp/recording_gif
+                test -f $TMP_FILE_UNOPTIMIZED; and rm -f "$TMP_FILE_UNOPTIMIZED"
+                test -f $TMP_PALETTE_FILE; and rm -f "$TMP_PALETTE_FILE"
+                test -f $TMP_GIF_RESULT; and rm -f "$TMP_GIF_RESULT"
+                test -f $TMP_MP4_FILE; and rm -f "$TMP_MP4_FILE"
+                test -f /tmp/recording_gif; and rm -f /tmp/recording_gif
 
                 exit 0
-            fi
-        }
+            end
+        end
 
-        if is_recorder_running; then
+        if is_recorder_running
             stop
-        fi
+        end
 
-        if [ "$1" != "stop" ]; then
-            [[ -f $TMP_FILE_UNOPTIMIZED ]] && rm -f "$TMP_FILE_UNOPTIMIZED"
-            [[ -f $TMP_PALETTE_FILE ]] && rm -f "$TMP_PALETTE_FILE"
-            [[ -f $TMP_GIF_RESULT ]] && rm -f "$TMP_GIF_RESULT"
-            [[ -f $TMP_MP4_FILE ]] && rm -f "$TMP_MP4_FILE"
-            [[ -f /tmp/recording_gif ]] && rm -f /tmp/recording_gif
-        fi
+        if test "$argv[1]" != "stop"
+            test -f $TMP_FILE_UNOPTIMIZED; and rm -f "$TMP_FILE_UNOPTIMIZED"
+            test -f $TMP_PALETTE_FILE; and rm -f "$TMP_PALETTE_FILE"
+            test -f $TMP_GIF_RESULT; and rm -f "$TMP_GIF_RESULT"
+            test -f $TMP_MP4_FILE; and rm -f "$TMP_MP4_FILE"
+            test -f /tmp/recording_gif; and rm -f /tmp/recording_gif
+        end
 
-        case "$1" in
-            screen)
+        switch "$argv[1]"
+            case screen
                 screen
-                ;;
-            area)
+            case area
                 area
-                ;;
-            gif)
+            case gif
                 gif
-                ;;
-            stop)
+            case stop
                 stop
-                ;;
-            *)
-                echo "Usage: $0 {screen|area|gif|stop}"
+            case '*'
+                echo "Usage: "(status filename)" {screen|area|gif|stop}"
                 exit 1
-                ;;
-        esac     
+        end
       '')
     ];
   };

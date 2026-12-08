@@ -31,52 +31,58 @@
       ssh-to-age
       jq
 
-      (pkgs.writeShellScriptBin "secrets-key-fetch" ''
-        set -euo pipefail
+      (pkgs.writeScriptBin "secrets-key-fetch" #fish
+        ''
+        #!${pkgs.fish}/bin/fish
 
-        HOST="''${1:-}"
-        TARGET_FILE="''${2:-/var/lib/sops-nix/key.txt}"
+        set HOST ""
+        set TARGET_FILE "/var/lib/sops-nix/key.txt"
+        if set -q argv[1]
+          set HOST $argv[1]
+        end
+        if set -q argv[2]
+          set TARGET_FILE $argv[2]
+        end
 
-        if [ -z "$HOST" ]; then
+        if test -z "$HOST"
           echo "Usage: secrets-key-fetch <hostname> [target_file]"
           echo "Example: secrets-key-fetch pigman /tmp/extra-files/var/lib/sops-nix/key.txt"
           exit 1
-        fi
+        end
 
-        ITEM_NAME="sops $HOST"
+        set ITEM_NAME "sops $HOST"
 
         echo "==> Ensuring Bitwarden CLI is unlocked and synced"
-        if ! bw unlock --check >/dev/null 2>&1; then
+        if not bw unlock --check >/dev/null 2>&1
           echo "Please unlock Bitwarden:"
-          BW_SESSION=$(bw unlock --raw)
-          export BW_SESSION
-        fi
+          set -gx BW_SESSION (bw unlock --raw)
+        end
 
         bw sync
 
         echo "==> Fetching age key for '$ITEM_NAME' from Bitwarden"
-        ITEM_JSON=$(bw list items --search "$ITEM_NAME" | jq -e --arg name "$ITEM_NAME" 'map(select(.name == $name)) | first')
+        set ITEM_JSON (bw list items --search "$ITEM_NAME" | jq -ce --arg name "$ITEM_NAME" 'map(select(.name == $name)) | first')
 
-        if [ -z "$ITEM_JSON" ] || [ "$ITEM_JSON" = "null" ]; then
+        if not set -q ITEM_JSON[1]; or test "$ITEM_JSON" = "null"
           echo "Error: Bitwarden item '$ITEM_NAME' not found." >&2
           exit 1
-        fi
+        end
 
-        AGE_KEY=$(echo "$ITEM_JSON" | jq -r '
+        set AGE_KEY (echo "$ITEM_JSON" | jq -r '
           (
             .fields[]?
             | select(.name == "private_key")
             | .value
           ) // .notes // empty
-        ' | grep -E '^AGE-SECRET-KEY-' | head -n1 || true)
+        ' | grep -E '^AGE-SECRET-KEY-' | head -n1)
 
-        if [ -z "$AGE_KEY" ]; then
+        if not set -q AGE_KEY[1]
           echo "Error: No AGE-SECRET-KEY found in custom fields or notes of '$ITEM_NAME'." >&2
           exit 1
-        fi
+        end
 
-        sudo mkdir -p "$(dirname "$TARGET_FILE")"
-        sudo printf '%s\n' "$AGE_KEY" > "$TARGET_FILE"
+        sudo mkdir -p (dirname "$TARGET_FILE")
+        sudo printf '%s\\n' "$AGE_KEY" | sudo tee "$TARGET_FILE" >/dev/null
         sudo chmod 0400 "$TARGET_FILE"
 
         echo "==> Age key written to $TARGET_FILE"

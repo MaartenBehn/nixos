@@ -10,7 +10,9 @@
   flake.modules.nixos.server = { config, pkgs, ... }: 
   let
     default_borg_settings = import ../system/_borg_settings.nix { inherit config; };
-    fix_permissions = pkgs.writeShellScriptBin "fix_permissions" ''
+    fix_permissions = pkgs.writeScriptBin "fix_permissions" #fish
+    ''
+      #!${pkgs.fish}/bin/fish
       chmod -R 750 /var/lib/immich 
     ''; 
 

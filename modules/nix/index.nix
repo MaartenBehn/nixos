@@ -21,7 +21,11 @@
 
     home.packages = with pkgs; [
       nix-search-cli
-      (writeShellScriptBin "nix-search-local" "fd /nix")
+      (writeScriptBin "nix-search-local" #fish
+      ''
+        #!${pkgs.fish}/bin/fish
+        fd /nix
+      '')
       fd
     ];
   };

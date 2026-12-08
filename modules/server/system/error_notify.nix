@@ -1,15 +1,18 @@
 {
   flake.modules.nixos.server = { pkgs, lib, ... }: 
   let
-    unit_status = pkgs.writeShellScriptBin "unit_status" ''
-      UNIT=$1
+    unit_status = pkgs.writeScriptBin "unit_status" #fish
+    ''
+      #!${pkgs.fish}/bin/fish
+      set UNIT $argv[1]
 
-      EXTRA=""
-      for e in "''${@:2}"; do
-        EXTRA+="$e"$'\n'
-      done
+      set EXTRA ""
+      if set -q argv[2]
+        set EXTRA (string join \n $argv[2..-1])
+        set EXTRA "$EXTRA"(echo | string collect -N)
+      end
 
-      UNITSTATUS=$(systemctl status $UNIT)
+      set UNITSTATUS (systemctl status $UNIT)
 
       curl http://localhost:8090/status -d "
       Status report for unit: $UNIT
