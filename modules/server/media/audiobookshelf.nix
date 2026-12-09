@@ -1,0 +1,19 @@
+{
+  flake.modules.nixos.server = { config, ... }: {
+
+    services.audiobookshelf = {
+      enable = true;
+      port = 8082;
+    };
+    
+    users.groups.media.members = [ config.services.audiobookshelf.user ];
+
+    my.web_services."audiobookshelf" = {
+      domains = "all";
+      root = {
+        proxyPass = "http://127.0.0.1:${builtins.toString config.services.audiobookshelf.port}/";
+        proxyWebsockets = true;
+      };
+    };
+  };
+}

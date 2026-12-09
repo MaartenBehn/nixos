@@ -4,15 +4,15 @@
       nginxStatusJails = {
         "444" = { maxretry = 2; bantime = "2h";  findtime = "1h"; };
         "418" = { maxretry = 2; bantime = "2h";  findtime = "1h"; };
-        "400" = { maxretry = 3; bantime = "10m";  findtime = "5m";  maxBantime = "30m"; };
-        "401" = { maxretry = 5; bantime = "15m"; findtime = "5m";  maxBantime = "2h";  };
-        "403" = { maxretry = 3; bantime = "10m"; findtime = "2m";  maxBantime = "1h";  };
-        "404" = { maxretry = 10; bantime = "5m";  findtime = "2m";  maxBantime = "10m"; };
-        "405" = { maxretry = 3; bantime = "5m";  findtime = "2m";  maxBantime = "30m"; };
-        "408" = { maxretry = 5; bantime = "5m";  findtime = "2m";  maxBantime = "30m"; };
-        "410" = { maxretry = 5; bantime = "5m";  findtime = "2m";  maxBantime = "30m"; };
-        "422" = { maxretry = 6; bantime = "5m";  findtime = "2m";  maxBantime = "30m"; };
-        "429" = { maxretry = 3; bantime = "10m"; findtime = "2m";  maxBantime = "1h";  };
+        #"400" = { maxretry = 3; bantime = "10m";  findtime = "5m";  maxBantime = "30m"; };
+        #"401" = { maxretry = 5; bantime = "15m"; findtime = "5m";  maxBantime = "2h";  };
+        #"403" = { maxretry = 3; bantime = "10m"; findtime = "2m";  maxBantime = "1h";  };
+        #"404" = { maxretry = 10; bantime = "5m";  findtime = "2m";  maxBantime = "10m"; };
+        #"405" = { maxretry = 3; bantime = "5m";  findtime = "2m";  maxBantime = "30m"; };
+        #"408" = { maxretry = 5; bantime = "5m";  findtime = "2m";  maxBantime = "30m"; };
+        #"410" = { maxretry = 5; bantime = "5m";  findtime = "2m";  maxBantime = "30m"; };
+        #"422" = { maxretry = 6; bantime = "5m";  findtime = "2m";  maxBantime = "30m"; };
+        #"429" = { maxretry = 3; bantime = "10m"; findtime = "2m";  maxBantime = "1h";  };
       };
 
       phishingStatusCodes = [

@@ -18,8 +18,8 @@
     "home_assistant_key" = { bitwarden = { name = "Home Assistant"; field = "key"; }; }; 
     "sparkyfitness_key" = { bitwarden = { name = "sparkyfitness"; field = "key"; }; };
     
-    "navidome_homepage_key" = { bitwarden = { name = "Navidome"; field = "navidome_homepage_key"; }; };
-    "navidome_homepage_salt" = { bitwarden = { name = "Navidome"; field = "navidome_homepage_salt"; }; };
+    "navidrome_homepage_key" = { bitwarden = { name = "Navidrome"; field = "homepage_key"; }; };
+    "navidrome_homepage_salt" = { bitwarden = { name = "Navidrome"; field = "homepage_salt"; }; };
   };
 
   to_var = (s: "HOMEPAGE_FILE_${lib.toUpper s}");
@@ -56,7 +56,7 @@ in {
         settings = {
           title = "Stroby's Home Server";
           background = {
-            image = "http://main.${config.my.domains.local}/wallpapers/forest_road.jpg";
+            image = "https://main.${config.my.domains.local}/wallpapers/forest_road.jpg";
             #blur = "sm";
           };
           cardBlur = "xs";
@@ -90,16 +90,24 @@ in {
                 };
               }
               {
-                Navidome = {
-                  href = "https://navidome.${config.my.domains.local}/";
+                Navidrome = {
+                  href = "https://navidrome.${config.my.domains.public}/";
                   description = "Music Media Server";
-                  icon = "https://main.${config.my.domains.local}/icons/jellyseerr.png";
+                  icon = "https://main.${config.my.domains.local}/icons/navidrome.svg";
                   widget = {
-                    type = "navidome";
-                    url = "https://navidome.${config.my.domains.local}/";
+                    type = "navidrome";
+                    url = "https://navidrome.${config.my.domains.public}/";
                     user = "stroby";
-                    token = "{{${to_var "navidome_homepage_key"}}}";
-                    salt = "{{${to_var "navidome_homepage_salt"}}}";
+                    
+                    /*
+                      generating with fish
+                      set password "<Password>"
+                      set s (openssl rand -hex 6)
+                      set t (printf "%s%s" "$password" "$s" | md5sum | string match -r '[0-9a-f]{32}' | string lower)
+                      echo "s=$s&t=$t"
+                    */
+                    token = "{{${to_var "navidrome_homepage_key"}}}";
+                    salt = "{{${to_var "navidrome_homepage_salt"}}}";
                   };
                 };
               }
