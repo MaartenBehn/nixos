@@ -65,7 +65,7 @@
       ];
     };
 
-    systemd.services."podman-neko".vpnConfinement = {
+    systemd.services.podman-neko.vpnConfinement = {
       enable = true;
       vpnNamespace = "mullvad";
     };
@@ -79,11 +79,51 @@
       ] ++ (lib.range 52000 52100 |> map (p: { from = p; to = p; protocol = "udp"; }));
     };
 
+    systemd.services.podman-neko.wantedBy = lib.mkForce [ ];
+    systemd.services.podman-neko.after = [ "coturn.service" ];
+    systemd.services.coturn.wantedBy = lib.mkForce [ ];
+
     my.web_services."neko" = {
       domains = "local";
       root = {
         proxyPass = "http://192.168.15.1:8044/";
+      };
+
+      locations."/ws" = {
+        proxyPass = "http://192.168.15.1:8044/";
         proxyWebsockets = true;
+        extraConfig = ''
+          proxy_read_timeout 3600s;
+          proxy_send_timeout 3600s;
+          proxy_buffering off;
+        '';
+      };
+
+      on_demand = {
+        startUnits = [ "podman-neko.service" "coturn.service" ];
+        stopUnits = [ "podman-neko.service" "coturn.service" ];
+        #idleTimeout = 3600;
+        idleTimeout = 60;
+        wakeTimeout = 300;
+
+        check = pkgs.writeScriptBin "on-demand-check-neko" #fish
+          ''
+          #!${pkgs.fish}/bin/fish
+          set curl ${pkgs.curl}/bin/curl
+          set stun ${pkgs.coturn}/bin/turnutils_stunclient
+
+          # Neko web UI/API is serving.
+          $curl --fail --silent --show-error --max-time 5 \
+              --output /dev/null \
+              http://192.168.15.1:8044/health
+          or exit 1
+
+          # TURN is bound and answering STUN requests on the advertised address.
+          $stun -p 3478 -t 3000 ${config.my.local_ip} >/dev/null 2>&1
+          or exit 1
+
+          exit 0
+          '';
       };
     };
 

@@ -1,8 +1,8 @@
 {
   flake.modules.nixos.core = { lib, config, ... }:
     let
-      services = lib.filterAttrs (_: svc: svc.onDemand != null) config.my.web_services;
-      sshUsers = lib.unique (lib.concatMap (svc: svc.onDemand.sshUsers) (lib.attrValues services));
+      services = lib.filterAttrs (_: svc: svc.on_demand != null) config.my.web_services;
+      sshUsers = lib.unique (lib.concatMap (svc: svc.on_demand.sshUsers) (lib.attrValues services));
       enabled = services != { };
     in {
       config = {

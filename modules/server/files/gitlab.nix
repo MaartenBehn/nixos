@@ -132,12 +132,30 @@
       root = {
         proxyPass = "http://unix:/run/gitlab/gitlab-workhorse.socket";
       };
-      onDemand = {
+
+      locations."~ ^/.+/((info/refs|git-upload-pack|git-receive-pack|git-upload-archive)$|info/lfs/)" = {
+        proxyPass = "http://unix:/run/gitlab/gitlab-workhorse.socket";
+        extraConfig = ''
+          proxy_read_timeout 300s;
+          proxy_send_timeout 300s;
+          proxy_buffering off;
+        '';
+      };
+
+      on_demand = {
         startUnits = [ "gitlab.target" ];
         stopUnits = [ "gitlab.target" "redis-gitlab.service" ];
-        idleTimeout = 60;
+        idleTimeout = 3600;
         wakeTimeout = 300;
         sshUsers = [ "gitlab" ];
+        check = pkgs.writeScriptBin "on-demand-check-git" #fish
+          ''
+          #!${pkgs.fish}/bin/fish
+          ${pkgs.curl}/bin/curl --fail --silent --show-error --max-time 5 \
+              --output /dev/null \
+              --unix-socket /run/gitlab/gitlab-workhorse.socket \
+              http://localhost/-/readiness
+          '';
       };
     };
 

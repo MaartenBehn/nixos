@@ -1,5 +1,5 @@
 {
-  flake.modules.nixos.core = { lib, config, ... }: {
+  flake.modules.nixos.core = { lib, config, pkgs, ... }: {
     options = {
       
       my.web_services = lib.mkOption {
@@ -23,7 +23,7 @@
               default = {};
             };
 
-            onDemand = lib.mkOption {
+            on_demand = lib.mkOption {
               type = lib.types.nullOr (lib.types.submodule {
                 options = {
                   startUnits = lib.mkOption {
@@ -57,6 +57,35 @@
                     type = lib.types.int;
                     default = 300;
                     description = "Maximum number of seconds to wait for the service to become ready.";
+                  };
+
+                  title = lib.mkOption {
+                    type = lib.types.nullOr lib.types.str;
+                    default = null;
+                    description = "Title shown on the startup page. Defaults to the service name.";
+                  };
+
+                  description = lib.mkOption {
+                    type = lib.types.nullOr lib.types.str;
+                    default = null;
+                    description = "Subtitle shown on the startup page.";
+                  };
+
+                  accent = lib.mkOption {
+                    type = lib.types.str;
+                    default = "#2f81f7";
+                    description = "Accent colour (CSS colour) used by the startup page.";
+                  };
+
+                  check = lib.mkOption {
+                    type = lib.types.nullOr lib.types.package;
+                    default = null;
+                    description = ''
+                      Package containing an executable readiness check. It is run
+                      repeatedly until it exits 0 or wakeTimeout expires. The main
+                      program defaults to the package name; set meta.mainProgram
+                      if it differs.
+                    '';
                   };
 
                   sshUsers = lib.mkOption {
@@ -100,28 +129,78 @@
       on_demand_root = name: svc: {
         proxyPass = wake_socket name;
         extraConfig = (svc.root.extraConfig or "") + "\n" + ''
-          proxy_read_timeout 2s;
+          proxy_read_timeout 1s;
           proxy_intercept_errors on;
           error_page 502 503 504 =200 @on_demand_${name};
         '';
       };
 
-      on_demand_locations = name: {
-        "~ ^/.+/((info/refs|git-upload-pack|git-receive-pack|git-upload-archive)$|info/lfs/)" = {
-          proxyPass = wake_socket name;
-          extraConfig = ''
-            proxy_read_timeout 300s;
-            proxy_send_timeout 300s;
-            proxy_buffering off;
-          '';
+      on_demand_proxied_locations = name: svc:
+        lib.mapAttrs
+          (_: location:
+            let
+              servedDirectly =
+                (location.root or null) != null
+                || (location.alias or null) != null
+                || (location.return or null) != null;
+            in
+            if servedDirectly then location else location // { proxyPass = wake_socket name; }
+          )
+          svc.locations;
+
+      prettyName = name:
+        let
+          n = builtins.stringLength name;
+        in
+        (lib.toUpper (builtins.substring 0 1 name)) + builtins.substring 1 (n - 1) name;
+
+      startPage = name: svc:
+        let
+          od = svc.on_demand;
+          title = if od.title != null then od.title else prettyName name;
+          description = if od.description != null then od.description
+            else "This service is starting up. The page will switch automatically when it is ready.";
+          configJson = builtins.toJSON {
+            service = name;
+            inherit title description;
+            accent = od.accent;
+            wakeTimeout = od.wakeTimeout;
+          };
+        in
+        pkgs.writeTextFile {
+          name = "on-demand-start-${name}";
+          destination = "/index.html";
+          text = builtins.replaceStrings
+            [ "@title@" "@description@" "@accent@" "@configJson@" ]
+            [ title description od.accent configJson ]
+            (builtins.readFile ./on_demand_start_page.html);
         };
 
+      on_demand_fallback = name: svc: {
         "@on_demand_${name}" = {
+          root = "${startPage name svc}";
+          tryFiles = "/index.html =404";
           extraConfig = ''
             default_type "text/html";
             add_header Retry-After 3 always;
             add_header Cache-Control "no-store" always;
-            return 200 '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="refresh" content="3"><title>Starting ${name}...</title><style>html,body{height:100%;margin:0}body{display:flex;align-items:center;justify-content:center;background:#0d1117;color:#e6edf3;font-family:system-ui,sans-serif}.box{text-align:center;max-width:32rem;padding:1rem}.spinner{width:48px;height:48px;margin:0 auto 24px;border:4px solid #30363d;border-top-color:#2f81f7;border-radius:50%;animation:s 1s linear infinite}@keyframes s{to{transform:rotate(360deg)}}p{opacity:.7;line-height:1.5}</style></head><body><div class="box"><div class="spinner"></div><h1>Starting ${name}...</h1><p>This page refreshes automatically and will show the service as soon as it is ready.</p></div></body></html>';
+            add_header X-On-Demand-Starting "${name}" always;
+          '';
+        };
+
+        "= /__on_demand/${name}.json" = {
+          alias = "/run/on-demand/${name}.status";
+          extraConfig = ''
+            default_type "application/json";
+            add_header Cache-Control "no-store" always;
+          '';
+        };
+
+        "= /__on_demand/${name}.units.json" = {
+          alias = "/run/on-demand/${name}.units";
+          extraConfig = ''
+            default_type "application/json";
+            add_header Cache-Control "no-store" always;
           '';
         };
       };
@@ -129,7 +208,7 @@
       make_vhost = sub_domain: domain:
         let svc = get_webservice sub_domain;
           local = is_domain_local domain;
-          on_demand = svc.onDemand != null;
+          on_demand = svc.on_demand != null;
         in {
           name = "${sub_domain}.${domain}";
           value = {
@@ -139,14 +218,28 @@
             listenAddresses = [ "10.1.0.2" "10.2.0.1" "[fd00:11::2]" "[fd00:12::1]" ] ++ (if !local then [ "0.0.0.0" "[::]" ] else []);
 
             locations =
-              lib.optionalAttrs on_demand (on_demand_locations sub_domain)
+              lib.optionalAttrs on_demand (on_demand_fallback sub_domain svc)
               // {
                 "/" = if on_demand then (svc.root // on_demand_root sub_domain svc) else svc.root;
               }
-              // svc.locations;
+              // (if on_demand then on_demand_proxied_locations sub_domain svc else svc.locations);
           };
         };
     in {
+      assertions = lib.concatLists (lib.mapAttrsToList (name: svc:
+        let
+          proxyPasses = lib.filter (p: p != null) (
+            [ (svc.root.proxyPass or null) ]
+            ++ lib.mapAttrsToList (_: location: location.proxyPass or null) svc.locations
+          );
+          unique = lib.unique proxyPasses;
+        in
+        lib.optional (lib.length unique > 1) {
+          assertion = false;
+          message = "my.web_services.${name}: all proxyPass values must be identical, got: ${lib.concatStringsSep ", " unique}";
+        }
+      ) (lib.filterAttrs (_: svc: svc.on_demand != null) config.my.web_services));
+
       services.nginx.virtualHosts = builtins.listToAttrs (
         lib.lists.flatten (
           builtins.map (sub_domain:

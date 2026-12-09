@@ -18,7 +18,6 @@
       ];
     };
 
-
     my.web_services."health" = {
       domains = "local";
       root = {
