@@ -4,6 +4,7 @@ keys:
   - &host_asus   age1g367gaq8yd3q083k4xlkzsmm6s8ph53c5usuyrrdpnkefwr2rg2suwzlr9
   - &host_pigman age1f29596vuyy39njlkq045z5z3vdh7zef0gzwqpkgj434tups36pqqv5qce0
   - &host_iso    age1rxlxgqr6eu8mr0kv4nfvj4fyzyjwtptqelpe4vusch044yfmvumqc9gqyp
+  - &host_proxy  age1yygwhhpthlrfnvc33ud4jtwtuvtyxkqsuehyaxfr63ngdhhn0ugqqnm7gu
 creation_rules:
   - key_groups:
     - age:
@@ -12,4 +13,5 @@ creation_rules:
       - *host_asus
       - *host_pigman
       - *host_iso
+      - *host_proxy
 

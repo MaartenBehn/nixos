@@ -62,6 +62,30 @@
           cd -
         '';
 
+        nix-rebuild-proxy = pkgs.writeScriptBin "nix-rebuild-proxy" #fish
+        ''
+          #!${pkgs.fish}/bin/fish
+          cd /home/$USER/nixos/
+          git add --all
+          mkdir -p "$HOME/.local/share/nix/gcroots"
+          nh os switch -H proxy --target-host proxy \
+            -o "$HOME/.local/share/nix/gcroots/proxy-last" \
+            --quiet --impure --keep-going . $argv
+          cd -
+        '';
+
+      nix-rebuild-proxy-private = pkgs.writeScriptBin "nix-rebuild-proxy-private" #fish
+        ''
+          #!${pkgs.fish}/bin/fish
+          cd /home/$USER/nixos/
+          git add --all
+          mkdir -p "$HOME/.local/share/nix/gcroots"
+          nh os switch -H proxy --target-host proxy-private \
+            -o "$HOME/.local/share/nix/gcroots/proxy-last" \
+            --quiet --impure --keep-going . $argv
+          cd -
+        '';
+
         nix-build-iso = pkgs.writeScriptBin "nix-build-iso" #fish
         ''
           #!${pkgs.fish}/bin/fish
@@ -87,6 +111,8 @@
         nix-rebuild-asus
         nix-rebuild-asus-private
         nix-rebuild-pigman
+        nix-rebuild-proxy
+        nix-rebuild-proxy-private
         nix-build-iso
         nix-update
         nh

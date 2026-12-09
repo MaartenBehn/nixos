@@ -9,7 +9,11 @@
       inputs.nixpkgs.follows = "nixpkgs-unstable";
     };
     audiomuse = {
-      url = "path:/home/stroby/dev/audiomuse-ai-nix";
+      url = "github:MaartenBehn/audiomuse-ai-nix";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+    bachelor-thesis = {
+      url = "github:MaartenBehn/bachlor_thesis";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     disko = {

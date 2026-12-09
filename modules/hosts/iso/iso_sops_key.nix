@@ -21,6 +21,11 @@ in {
     bitwarden = { name = "sops pigman"; field = "private_key"; };
     owner = "<username>";
   };
+
+  my.secrets.iso."proxy_sops_key" = {
+    bitwarden = { name = "sops proxy"; field = "private_key"; };
+    owner = "<username>";
+  };
   
   flake.modules.nixos.iso = { config, lib, pkgs, ... }:
     let

@@ -100,12 +100,12 @@ PersistentKeepalive = 25
 
     networking.firewall = {
       enable = true;
-      trustedInterfaces = [ "wg0" "wg1" ];
+      trustedInterfaces = [ "tunnel_wg" "private_wg" ];
       allowedUDPPorts = [ 51820 51821 ];
     };
 
     networking.wireguard.interfaces = {
-      wg0 = {
+      tunnel_wg = {
         ips = [ "10.0.0.1/24" "fd00:10::1/64" ];
         listenPort = 51820;
         privateKeyFile = config.my.secrets."wireguard_tunnel_proxy_private_key".path;
@@ -120,6 +120,11 @@ PersistentKeepalive = 25
 
           ${pkgs.iptables}/bin/ip6tables -A FORWARD -p tcp --dport 22 -m conntrack --ctstate NEW -m recent --set --name SSH6_RATELIMIT
           ${pkgs.iptables}/bin/ip6tables -A FORWARD -p tcp --dport 22 -m conntrack --ctstate NEW -m recent --update --seconds 60 --hitcount 7 --name SSH6_RATELIMIT -j DROP
+
+          # asus may reach us on a NAT-translated source port instead of 51820.
+          # Redirect inbound UDP that isn't already on a WireGuard port to the
+          # tunnel port so rekeys/handshakes don't land on a dead port and drop.
+          ${pkgs.iptables}/bin/iptables -t nat -A PREROUTING -i eth0 -p udp -m multiport ! --dports 51820,51821 -j REDIRECT --to-ports 51820
         '';
 
         postShutdown = ''
@@ -131,6 +136,8 @@ PersistentKeepalive = 25
 
           ${pkgs.iptables}/bin/ip6tables -D FORWARD -p tcp --dport 22 -m conntrack --ctstate NEW -m recent --update --seconds 60 --hitcount 7 --name SSH6_RATELIMIT -j DROP || true
           ${pkgs.iptables}/bin/ip6tables -D FORWARD -p tcp --dport 22 -m conntrack --ctstate NEW -m recent --set --name SSH6_RATELIMIT || true
+
+          ${pkgs.iptables}/bin/iptables -t nat -D PREROUTING -i eth0 -p udp -m multiport ! --dports 51820,51821 -j REDIRECT --to-ports 51820 || true
         '';
 
         peers = [
@@ -143,7 +150,7 @@ PersistentKeepalive = 25
         ];
       };
 
-      wg1 = {
+      private_wg = {
         ips = [ "10.1.0.1/24" "fd00:11::1/64" ];
         listenPort = 51821;
         privateKeyFile = config.my.secrets."wireguard_private_proxy_private_key".path;

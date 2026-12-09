@@ -10,9 +10,6 @@
       "nvidia"
       "server_base"
       "server_ssh"
-      #"server_ollama"
-      "hyprland"
-      "apps-minimal"
     ];
 
     local_ip = "192.168.0.8";

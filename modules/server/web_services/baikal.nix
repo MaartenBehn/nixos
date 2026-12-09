@@ -1,13 +1,17 @@
 {
-  flake.modules.nixos.server = { config, ... }: {
+  flake.modules.nixos.server = { config, lib, ... }: let
+    default_borg_settings = import ../system/_borg_settings.nix { inherit config; };
+  in {
     services.baikal = {
       enable = true;
       virtualHost = null;
     };
 
-    # Overerride the nginx config from:
+    systemd.services."phpfpm-${config.services.baikal.pool}".serviceConfig.StateDirectoryMode =
+      lib.mkForce "0750";
+
+    # Override the nginx config from:
     # https://github.com/NixOS/nixpkgs/blob/nixos-unstable/nixos/modules/services/web-apps/baikal.nix
-    # 
     services.nginx.virtualHosts."baikal.${config.my.domains.public}" = {
       useACMEHost = config.my.domains.public;
       forceSSL = true;
@@ -32,12 +36,39 @@
           fastcgi_pass              unix:${config.services.phpfpm.pools.${config.services.baikal.pool}.socket};
           fastcgi_param             SCRIPT_FILENAME  $document_root$fastcgi_script_name;
           fastcgi_param             PATH_INFO        $fastcgi_path_info;
-        '';      
+        '';
       };
 
       serverAliases = [
         "www.baikal.${config.my.domains.public}"
       ];
     };
+
+    services.borgbackup.jobs.fritz_behns_baikal = default_borg_settings // {
+      group = "baikal";
+      paths = "/var/lib/baikal";
+      repo = "ssh://Stroby@192.168.178.39/volume1/BackUp/asus_server/baikal";
+      startAt = "*-*-* 04:45";
+    };
+
+    services.borgbackup.jobs.proxy_baikal = default_borg_settings // {
+      group = "baikal";
+      paths = "/var/lib/baikal";
+      repo = "ssh://root@10.0.0.1/backup/baikal";
+      startAt = "*-*-* 04:50";
+    };
+
+    systemd.services.borgbackup-job-fritz_behns_baikal = {
+      vpnConfinement = {
+        enable = true;
+        vpnNamespace = "fritz";
+      };
+
+      onFailure = [ "unit-status@%n.service" ];
+      requires = [ "fritz_behns_vpn_check.service" ];
+      after = [ "fritz_behns_vpn_check.service" ];
+    };
+
+    systemd.services.borgbackup-job-proxy_baikal.onFailure = [ "unit-status@%n.service" ];
   };
 }

@@ -28,14 +28,37 @@
         ]
       },
       "locked": {
-        "lastModified": 1796663611,
-        "narHash": "sha256-h2z0WATWWZGjV9RA66V7QUUe0iNjdRt06xIvMPP0HUg=",
-        "path": "/home/stroby/dev/audiomuse-ai-nix",
-        "type": "path"
+        "lastModified": 1796663602,
+        "narHash": "sha256-bAM4DXb61+pi82LuQcWFVcWVWszYxlHCFX/xKJ1xC4c=",
+        "owner": "MaartenBehn",
+        "repo": "audiomuse-ai-nix",
+        "rev": "bc6a3793a7b8138d04db9376230453fb09a172c6",
+        "type": "github"
       },
       "original": {
-        "path": "/home/stroby/dev/audiomuse-ai-nix",
-        "type": "path"
+        "owner": "MaartenBehn",
+        "repo": "audiomuse-ai-nix",
+        "type": "github"
+      }
+    },
+    "bachelor-thesis": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1796751066,
+        "narHash": "sha256-BsS5/1kF765+yEFqkllCh2tc+AKFuLfbgZlMnS7N97U=",
+        "owner": "MaartenBehn",
+        "repo": "bachlor_thesis",
+        "rev": "70f5e4604a5f3205e2836b55752ca7fc0e26be94",
+        "type": "github"
+      },
+      "original": {
+        "owner": "MaartenBehn",
+        "repo": "bachlor_thesis",
+        "type": "github"
       }
     },
     "disko": {
@@ -273,6 +296,7 @@
       "inputs": {
         "agy-nix": "agy-nix",
         "audiomuse": "audiomuse",
+        "bachelor-thesis": "bachelor-thesis",
         "disko": "disko",
         "flake-file": "flake-file",
         "flake-parts": "flake-parts",
