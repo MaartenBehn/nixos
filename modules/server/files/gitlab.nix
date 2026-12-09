@@ -130,9 +130,21 @@
     my.web_services."git" = {
       domains = "public";
       root = {
-        proxyPass = "http://unix:/run/gitlab/gitlab-workhorse.socket"; 
+        proxyPass = "http://unix:/run/gitlab/gitlab-workhorse.socket";
+      };
+      onDemand = {
+        startUnits = [ "gitlab.target" ];
+        stopUnits = [ "gitlab.target" "redis-gitlab.service" ];
+        idleTimeout = 60;
+        wakeTimeout = 300;
+        sshUsers = [ "gitlab" ];
       };
     };
+
+    # GitLab must not start on boot; the on-demand socket starts it on first use.
+    systemd.targets.gitlab.wantedBy = lib.mkForce [ ];
+    # Redis is dedicated to GitLab, so don't leave it running while GitLab is idle.
+    systemd.services.redis-gitlab.wantedBy = lib.mkForce [ ];
 
     services.openssh.enable = true;
 
@@ -150,6 +162,11 @@
 
     systemd.services.gitlab-backup = {
       environment.BACKUP = "dump";
+      # The backup needs a running GitLab, but must not leave it running when it
+      # was only started for the backup.
+      bindsTo = lib.mkForce [ ];
+      preStart = "${pkgs.fish}/bin/fish -c '${config.systemd.package}/bin/systemctl start gitlab.target'";
+      postStop = "${pkgs.fish}/bin/fish -c 'if not ${config.systemd.package}/bin/systemctl is-active --quiet on-demand-git.service; ${config.systemd.package}/bin/systemctl stop gitlab.target redis-gitlab.service; end'";
       serviceConfig = {
         UMask = lib.mkForce "0027";
       };
