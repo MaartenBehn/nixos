@@ -7,16 +7,7 @@
   };
  
 
-  flake.modules.nixos.server = { config, pkgs, ... }: 
-  let
-    default_borg_settings = import ../system/_borg_settings.nix { inherit config; };
-    fix_permissions = pkgs.writeScriptBin "fix_permissions" #fish
-    ''
-      #!${pkgs.fish}/bin/fish
-      chmod -R 750 /var/lib/immich 
-    ''; 
-
-  in {
+  flake.modules.nixos.server = { config, lib, pkgs, ... }: {
     services.maddy = {
       ensureAccounts = [
         "immich@${config.services.maddy.primaryDomain}"
@@ -41,6 +32,9 @@
       enable = true;
       port = 2283;
     };
+
+    # immich actually runs in immich-server, not the "immich" wrapper unit.
+    systemd.services.immich-server.serviceConfig.UMask = lib.mkForce "0027";
 
     # hardware acceleration 
     services.immich.accelerationDevices = null;
@@ -67,30 +61,13 @@
       openFirewall = false;
     };
 
-    systemd.services.borgbackup-job-fritz_behns_immich = {
-      vpnConfinement = {
-        enable = true;
-        vpnNamespace = "fritz";
-      };
-      requires = [ "fritz_behns_vpn_check.service" "borg_immich_fix_permissions.service" ];
-      after = [ "fritz_behns_vpn_check.service" "borg_immich_fix_permissions.service" ];
-      onFailure = [ "unit-status@%n.service" ];
-    };
-
-    systemd.services.borg_immich_fix_permissions = {
-      serviceConfig.Type = "oneshot";
-      
-      path = [
-        fix_permissions
-      ];
-      script = "fix_permissions";
-    };
-
-    services.borgbackup.jobs.fritz_behns_immich = default_borg_settings // {
+    my.backups.immich = {
+      paths = [ "/var/lib/immich" ];
       group = "immich";
-      paths = "/var/lib/immich";
-      repo = "ssh://Stroby@192.168.178.39/volume1/BackUp/asus_server/immich";
-      startAt = "Sat 04:00";
+      repos.fritz_behns = {
+        externalPath = "/volume1/BackUp/asus_server/immich";
+        startAt = "Sat 04:00";
+      };
     };
   };
 }

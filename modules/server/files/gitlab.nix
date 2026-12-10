@@ -57,18 +57,7 @@
     };
   };
 
-  flake.modules.nixos.server = { pkgs, config, lib, ... }: let
-    default_borg_settings = import ../system/_borg_settings.nix { inherit config; };
-    borg_settings = default_borg_settings // {
-      group = "gitlab";
-      paths = [
-        "${config.services.gitlab.statePath}/backup"
-      ];
-      exclude = [
-        "**/*.tmp"
-      ];
-    };
-  in {
+  flake.modules.nixos.server = { pkgs, config, lib, ... }: {
   
     services.maddy = {
       ensureAccounts = [
@@ -178,46 +167,39 @@
       };
     };
 
+    users.users.gitlab.extraGroups = [ "on-demand" ];
+
     systemd.services.gitlab-backup = {
       environment.BACKUP = "dump";
-      # The backup needs a running GitLab, but must not leave it running when it
-      # was only started for the backup.
       bindsTo = lib.mkForce [ ];
-      preStart = "${pkgs.fish}/bin/fish -c '${config.systemd.package}/bin/systemctl start gitlab.target'";
-      postStop = "${pkgs.fish}/bin/fish -c 'if not ${config.systemd.package}/bin/systemctl is-active --quiet on-demand-git.service; ${config.systemd.package}/bin/systemctl stop gitlab.target redis-gitlab.service; end'";
+      preStart = ''
+        ${pkgs.curl}/bin/curl --silent --show-error \
+        --max-time ${builtins.toString config.my.web_services."git".on_demand.wakeTimeout} \
+        --unix-socket /run/on-demand/git.sock \
+        http://localhost/-/readiness >/dev/null
+        '';
       serviceConfig = {
         UMask = lib.mkForce "0027";
+        Restart = "on-failure";
+        RestartSec = "10s";
       };
-      postStart = ''
-        ${pkgs.coreutils}/bin/chmod 0750 ${config.services.gitlab.statePath}/backup || true
-        ${pkgs.coreutils}/bin/chmod 0640 ${config.services.gitlab.statePath}/backup/dump_gitlab_backup.tar || true
-      '';
     };
 
-    services.borgbackup.jobs.fritz_behns_gitlab = borg_settings // {
-      repo = "ssh://Stroby@192.168.178.39/volume1/BackUp/asus_server/gitlab";
-      startAt = "*-*-* 05:30";
-    };
-
-    services.borgbackup.jobs.proxy_gitlab = borg_settings // {
-      repo = "ssh://root@10.0.0.1/backup/gitlab";
-      startAt = "*-*-* 05:35";
-    };
-
-    systemd.services.borgbackup-job-fritz_behns_gitlab = {
-      vpnConfinement = {
-        enable = true;
-        vpnNamespace = "fritz";
+    my.backups.gitlab = {
+      paths = [ "${config.services.gitlab.statePath}/backup" ];
+      group = "gitlab";
+      exclude = [ "**/*.tmp" ];
+      permissionsAfter = [ "gitlab-backup.service" ];
+      repos = {
+        fritz_behns = {
+          externalPath = "/volume1/BackUp/asus_server/gitlab";
+          startAt = "*-*-* 05:30";
+        };
+        proxy = {
+          externalPath = "/backup/gitlab";
+          startAt = "*-*-* 05:35";
+        };
       };
-      onFailure = [ "unit-status@%n.service" ];
-      requires = [ "fritz_behns_vpn_check.service" "gitlab-backup.service" ];
-      after = [ "fritz_behns_vpn_check.service" "gitlab-backup.service" ];
-    };
-
-    systemd.services.borgbackup-job-proxy_gitlab = {
-      onFailure = [ "unit-status@%n.service" ];
-      requires = [ "gitlab-backup.service" ];
-      after = [ "gitlab-backup.service" ];
     };
   };
 }

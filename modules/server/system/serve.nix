@@ -1,6 +1,8 @@
 {
   my.secrets.server."serve_asus_private_key" = {
     bitwarden = { name = "Serve Asus"; field = "private_key"; };
+    # Read by systemd as root via LoadCredential= and passed to the dynamic
+    # nix-serve user, so root ownership is correct here.
     owner = "root";
   };
 

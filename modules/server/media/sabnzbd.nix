@@ -1,6 +1,6 @@
 {
   flake.modules.nixos.server = { pkgs, config, ... }: {
-    users.groups.media.members = [ "sabnzbd" ];
+    my.permissions.dataGroups.media.writers = [ "sabnzbd" ];
 
     services.sabnzbd = {
       enable = true;

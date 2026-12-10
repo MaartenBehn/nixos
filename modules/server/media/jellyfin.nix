@@ -1,7 +1,5 @@
 {
-  flake.modules.nixos.server = { config, ... }: let 
-    default_borg_settings = import ../system/_borg_settings.nix { inherit config; };
-  in {
+  flake.modules.nixos.server = {
 
     # Media Folders: 
     # /media
@@ -24,7 +22,7 @@
     # show groups: getent group
     # show facl: getfacl 
 
-    users.groups.media.members = [ "jellyfin" ];
+    my.permissions.dataGroups.media.writers = [ "jellyfin" ];
     
     services.jellyfin.enable = true;
 
@@ -40,21 +38,13 @@
     };
 
     # Backups
-    systemd.services.borgbackup-job-fritz_behns_shibari_study = {
-      vpnConfinement = {
-        enable = true;
-        vpnNamespace = "fritz";
-      };
-      onFailure = [ "unit-status@%n.service" ];
-      requires = [ "fritz_behns_vpn_check.service" ];
-      after = [ "fritz_behns_vpn_check.service" ];
-    };
-
-    services.borgbackup.jobs.fritz_behns_shibari_study = default_borg_settings // {
+    my.backups.shibari_study = {
+      paths = [ "/media/videos_data/shibari_study" ];
       group = "media";
-      paths = "/media/videos_data/shibari_study";
-      repo = "ssh://Stroby@192.168.178.39/volume1/BackUp/asus_server/study";
-      startAt = "*-*-* 01:30";
+      repos.fritz_behns = {
+        externalPath = "/volume1/BackUp/asus_server/study";
+        startAt = "*-*-* 01:30";
+      };
     };
   };
 }

@@ -1,48 +1,20 @@
 {
-  flake.modules.nixos.server = { username, pkgs, config, ... }: let 
-    default_borg_settings = import ../system/_borg_settings.nix { inherit config; };
-  in {
-    # Notes Folders: 
-    # /notes
-    # 
-    # Permissions: 2770 
-    # 2 -> create all files with group of folder 
-    # 770 -> only owner and group can acces it
-    # set default facl for permissions
-    #
-    # sudo chgrp -R notes /notes
-    # sudo chmod -R 2770 /notes
-    # sudo setfacl -R -d -m g::rwx /notes
-    # sudo setfacl -R -d -m o::--- /notes
-    # 
-    # show groups: getent group
-    # show facl: getfacl 
-
-    services.borgbackup.jobs.fritz_behns_notes = default_borg_settings // {
+  flake.modules.nixos.server = { config, ... }: {
+    # Notes live in /notes (group "notes", mode 2750 with a read-only ACL).
+    # The dump/preparation itself is handled by my.permissions.
+    my.backups.notes = {
+      paths = [ "/notes" ];
       group = "notes";
-      paths = "/notes"; 
-      repo = "ssh://Stroby@192.168.178.39/volume1/BackUp/asus_server/notes";
-      startAt = "*-*-* 04:15";
-    };
-
-    services.borgbackup.jobs.proxy_notes = default_borg_settings // {
-      group = "notes";
-      paths = "/notes";
-      repo = "ssh://root@10.0.0.1/backup/notes";
-      startAt = "*-*-* 04:10";
-    };
-   
-    systemd.services.borgbackup-job-fritz_behns_notes = {
-      vpnConfinement = {
-        enable = true;
-        vpnNamespace = "fritz";
+      repos = {
+        proxy = {
+          externalPath = "/backup/notes";
+          startAt = "*-*-* 04:10";
+        };
+        fritz_behns = {
+          externalPath = "/volume1/BackUp/asus_server/notes";
+          startAt = "*-*-* 04:15";
+        };
       };
-
-      onFailure = [ "unit-status@%n.service" ];
-      requires = [ "fritz_behns_vpn_check.service" ];
-      after = [ "fritz_behns_vpn_check.service" ];
     };
-
-    systemd.services.borgbackup-job-proxy_notes.onFailure = [ "unit-status@%n.service" ];
   };
 }

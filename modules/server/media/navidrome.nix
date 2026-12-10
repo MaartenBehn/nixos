@@ -51,7 +51,7 @@
       ];
     };
 
-    users.groups.media.members = [ "navidrome" ];
+    my.permissions.dataGroups.media.members = [ "navidrome" ];
 
     my.web_services."navidrome" = {
       domains = "all";

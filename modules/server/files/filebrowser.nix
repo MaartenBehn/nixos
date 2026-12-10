@@ -6,6 +6,7 @@
         getent
       ];
       script = "filebrowser --address 127.0.0.1 --port 8089 --database /home/${config.my.username}/filebrowser.db";
+      serviceConfig.User = config.my.username;
       wantedBy = [ ];
       wants = [ "network.target" ];
       after = [ "network.target" ];

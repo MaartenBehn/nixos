@@ -16,14 +16,7 @@
     };
   };
 
-  flake.modules.nixos.server = { config, pkgs, lib, ... }: let 
-    default_borg_settings = import ../system/_borg_settings.nix { inherit config; };
-    borg_settings = default_borg_settings // {
-      group = "vaultwarden";
-      paths = [ "/var/lib/vaultwarden" "/var/local/vaultwarden" ];
-      exclude = [ "**/icon_cache/**" "**/tmp/**" ];
-    };
-  in {
+  flake.modules.nixos.server = { config, pkgs, lib, ... }: {
     
     sops.templates."vaultwarden.env" = {
       content = ''
@@ -75,7 +68,6 @@
     systemd.services.vaultwarden.serviceConfig.UMask = lib.mkForce "0027";
     systemd.tmpfiles.rules = [
       "d /var/local/vaultwarden/backup 0750 vaultwarden vaultwarden - -"
-      "Z /var/local/vaultwarden/backup 0750 vaultwarden vaultwarden - -"
     ];
 
     my.web_services."vaultwarden" = {
@@ -93,27 +85,20 @@
       };
     };
 
-    services.borgbackup.jobs.fritz_behns_vaultwarden = borg_settings // {
-      repo = "ssh://Stroby@192.168.178.39/volume1/BackUp/asus_server/vaultwarden";
-      startAt = "*-*-* 04:45";
-    };
-
-    services.borgbackup.jobs.proxy_vaultwarden = borg_settings // {
-      repo = "ssh://root@10.0.0.1/backup/vaultwarden";
-      startAt = "*-*-* 04:50";
-    };
-   
-    systemd.services.borgbackup-job-fritz_behns_vaultwarden = {
-      vpnConfinement = {
-        enable = true;
-        vpnNamespace = "fritz";
+    my.backups.vaultwarden = {
+      paths = [ "/var/lib/vaultwarden" "/var/local/vaultwarden" ];
+      group = "vaultwarden";
+      exclude = [ "**/icon_cache/**" "**/tmp/**" ];
+      repos = {
+        fritz_behns = {
+          externalPath = "/volume1/BackUp/asus_server/vaultwarden";
+          startAt = "*-*-* 04:45";
+        };
+        proxy = {
+          externalPath = "/backup/vaultwarden";
+          startAt = "*-*-* 04:50";
+        };
       };
-
-      onFailure = [ "unit-status@%n.service" ];
-      requires = [ "fritz_behns_vpn_check.service" ];
-      after = [ "fritz_behns_vpn_check.service" ];
     };
-
-    systemd.services.borgbackup-job-proxy_vaultwarden.onFailure = [ "unit-status@%n.service" ];
   };
 }

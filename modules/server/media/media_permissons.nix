@@ -1,23 +1,16 @@
 {
-  flake.modules.nixos.server = { lib, ... }: {
-    systemd.services = lib.genAttrs [
-      "jellyfin"
-      "lidarr"
-      "radarr"
-      "sonarr"
-      "prowlarr"
-      "whisparr"
-      "qbittorrent"
-      "slskd"
-      "sabnzbd"
-    ] (name: {
-      serviceConfig.UMask = lib.mkForce "0007";
-    });
-
-    systemd.tmpfiles.rules = [
-      "Z /media 2770 stroby media - -"
-      "d /media 2770 stroby media - -"
-      "a+ /media - - - - default:group::rwx,default:group:media:rwx,default:mask::rwx,default:other::---"
-    ];  
+  flake.modules.nixos.server = { config, ... }: {
+    my.permissions.dataGroups.media = {
+      path = "/media";
+      owner = config.my.username;
+      group = "media";
+      dirMode = "2770";
+      acl = "rwx";
+      umask = "0007";
+      # Normalise the existing library on activation. New files are already
+      # covered by the setgid bit, the default ACL and the writer UMask, so this
+      # can be disabled once the tree has been migrated.
+      recursive = true;
+    };
   };
 }

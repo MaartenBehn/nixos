@@ -47,6 +47,16 @@
                     '';
                   };
 
+                  showLoadingPage = lib.mkOption {
+                    type = lib.types.bool;
+                    default = true;
+                    description = ''
+                      Show the self-reloading start page while the service wakes.
+                      Disable for services that load on their own (e.g. a static
+                      SPA) so requests are not intercepted.
+                    '';
+                  };
+
                   idleTimeout = lib.mkOption {
                     type = lib.types.int;
                     default = 900;
@@ -126,11 +136,19 @@
 
       wake_socket = name: "http://unix:/run/on-demand/${name}.sock";
 
+      # A location that serves content itself (static files or a redirect) must
+      # not be turned into a wake-socket proxy.
+      served_directly = location:
+        (location.root or null) != null
+        || (location.alias or null) != null
+        || (location.return or null) != null;
+
       on_demand_root = name: svc: {
         proxyPass = wake_socket name;
         extraConfig = (svc.root.extraConfig or "") + "\n" + ''
           proxy_read_timeout 1s;
           proxy_intercept_errors on;
+        '' + lib.optionalString svc.on_demand.showLoadingPage ''
           error_page 502 503 504 =200 @on_demand_${name};
         '';
       };
@@ -138,13 +156,8 @@
       on_demand_proxied_locations = name: svc:
         lib.mapAttrs
           (_: location:
-            let
-              servedDirectly =
-                (location.root or null) != null
-                || (location.alias or null) != null
-                || (location.return or null) != null;
-            in
-            if servedDirectly then location else location // { proxyPass = wake_socket name; }
+            if served_directly location then location
+            else location // { proxyPass = wake_socket name; }
           )
           svc.locations;
 
@@ -209,6 +222,7 @@
         let svc = get_webservice sub_domain;
           local = is_domain_local domain;
           on_demand = svc.on_demand != null;
+          show_page = on_demand && svc.on_demand.showLoadingPage;
         in {
           name = "${sub_domain}.${domain}";
           value = {
@@ -218,9 +232,9 @@
             listenAddresses = [ "10.1.0.2" "10.2.0.1" "[fd00:11::2]" "[fd00:12::1]" ] ++ (if !local then [ "0.0.0.0" "[::]" ] else []);
 
             locations =
-              lib.optionalAttrs on_demand (on_demand_fallback sub_domain svc)
+              lib.optionalAttrs show_page (on_demand_fallback sub_domain svc)
               // {
-                "/" = if on_demand then (svc.root // on_demand_root sub_domain svc) else svc.root;
+                "/" = if on_demand && !(served_directly svc.root) then (svc.root // on_demand_root sub_domain svc) else svc.root;
               }
               // (if on_demand then on_demand_proxied_locations sub_domain svc else svc.locations);
           };

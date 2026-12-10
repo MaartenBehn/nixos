@@ -13,7 +13,7 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     bachelor-thesis = {
-      url = "github:MaartenBehn/bachlor_thesis";
+      url = "github:MaartenBehn/bachelor_thesis";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     disko = {
@@ -35,6 +35,10 @@
     nixpkgs-unstable.url = "github:nixos/nixpkgs/nixpkgs-unstable";
     nixvim = {
       url = "github:nix-community/nixvim";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+    obsidian_export = {
+      url = "github:MaartenBehn/obsidian_export";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     preservation.url = "github:nix-community/preservation";

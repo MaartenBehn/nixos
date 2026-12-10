@@ -7,7 +7,6 @@
   flake.modules.nixos.server = { pkgs, config, ... }: 
   let 
     cloud_domain = "cloud.stroby.org";
-    default_borg_settings = import ../system/_borg_settings.nix { inherit config; };
   in {
     
     users.groups.notes.members = [ "nextcloud" "www-data" ];
@@ -57,24 +56,16 @@
       };
     };
 
-    systemd.services.borgbackup-job-fritz_behns_nextcloud = {
-      vpnConfinement = {
-        enable = true;
-        vpnNamespace = "fritz";
-      };
-      onFailure = [ "unit-status@%n.service" ];
-      requires = [ "fritz_behns_vpn_check.service" ];
-      after = [ "fritz_behns_vpn_check.service" ];
-    };
-
-    services.borgbackup.jobs.fritz_behns_nextcloud = default_borg_settings // {
+    my.backups.nextcloud = {
+      paths = [ "/var/lib/nextcloud" ];
       group = "nextcloud";
-      paths = "/var/lib/nextcloud";
-      repo = "ssh://Stroby@192.168.178.39/volume1/BackUp/asus_server/nextcloud";
-      startAt = "Sat 04:15";
       exclude = [ "*/.rnd" ];
       prune.keep = {
         last = 6;
+      };
+      repos.fritz_behns = {
+        externalPath = "/volume1/BackUp/asus_server/nextcloud";
+        startAt = "Sat 04:15";
       };
     };
   };

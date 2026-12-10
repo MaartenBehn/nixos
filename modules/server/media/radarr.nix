@@ -1,6 +1,6 @@
 {
   flake.modules.nixos.server = {
-    users.groups.media.members = [ "radarr" ];
+    my.permissions.dataGroups.media.writers = [ "radarr" ];
 
     services.radarr = { 
       enable = true;

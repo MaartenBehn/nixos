@@ -14,14 +14,9 @@
       });
       # https://github.com/blampe/hearring-aid/blob/main/docs/self-hosted-mirror-setup.md#101-configure-tubifarry-plugin-in-lidarr
 
-      # Local build from plugins branch
-      latest = pkgs.lidarr.overrideAttrs (old: {
-        version = "v3.1.0.4875";
-      });
-
     in {
 
-      users.groups.media.members = [ "lidarr" ];
+      my.permissions.dataGroups.media.writers = [ "lidarr" ];
 
       services.lidarr = { 
         enable = true;

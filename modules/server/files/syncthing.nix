@@ -1,6 +1,6 @@
 {
   flake.modules.nixos.server = {
-    users.groups.media.members = [ "syncthing" ];
+    my.permissions.dataGroups.media.members = [ "syncthing" ];
 
     services = {
       syncthing = {

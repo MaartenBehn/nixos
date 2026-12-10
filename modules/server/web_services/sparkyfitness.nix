@@ -23,8 +23,12 @@
     };
   };
 
-  flake.modules.nixos.server = { config, pkgs, ... }: let
-    default_borg_settings = import ../system/_borg_settings.nix { inherit config; };
+  flake.modules.nixos.server = { config, lib, pkgs, ... }: let
+    sparkyPkgs = inputs.sparkyfitness.packages.${pkgs.stdenv.hostPlatform.system};
+    # The upstream packages run typecheck/lint/tests in checkPhase, which OOMs
+    # in the Nix build sandbox. The build output is unaffected, so skip checks.
+    backendPackage = sparkyPkgs.sparkyfitness-server.overrideAttrs (_: { doCheck = false; });
+    frontendPackage = sparkyPkgs.sparkyfitness-frontend.overrideAttrs (_: { doCheck = false; });
   in {
     imports = [
       inputs.sparkyfitness.nixosModules.sparkyfitness
@@ -44,6 +48,8 @@
       enable = true;
       frontendUrl = "https://fitness.${config.my.domains.public}";
       environmentFile = config.sops.templates."sparkyfitness.env".path;
+      backendPackage = lib.mkForce backendPackage;
+      frontendPackage = lib.mkForce frontendPackage;
       port = 8002;
       database.package = pkgs.postgresql_17;
       nginx = {
@@ -163,31 +169,19 @@
     };
 
 
-    services.borgbackup.jobs.fritz_behns_sparkyfitness = default_borg_settings // {
+    my.backups.sparkyfitness = {
+      paths = [ "/var/lib/sparkyfitness" ];
       group = "sparkyfitness";
-      paths = "/var/lib/sparkyfitness"; 
-      repo = "ssh://Stroby@192.168.178.39/volume1/BackUp/asus_server/sparkyfitness";
-      startAt = "*-*-* 06:00";
-    };
-
-    services.borgbackup.jobs.proxy_sparkyfitness = default_borg_settings // {
-      group = "sparkyfitness";
-      paths = "/var/lib/sparkyfitness";
-      repo = "ssh://root@10.0.0.1/backup/sparkyfitness";
-      startAt = "*-*-* 06:00";
-    };
-   
-    systemd.services.borgbackup-job-fritz_behns_sparkyfitness = {
-      vpnConfinement = {
-        enable = true;
-        vpnNamespace = "fritz";
+      repos = {
+        fritz_behns = {
+          externalPath = "/volume1/BackUp/asus_server/sparkyfitness";
+          startAt = "*-*-* 06:00";
+        };
+        proxy = {
+          externalPath = "/backup/sparkyfitness";
+          startAt = "*-*-* 06:00";
+        };
       };
-
-      onFailure = [ "unit-status@%n.service" ];
-      requires = [ "fritz_behns_vpn_check.service" ];
-      after = [ "fritz_behns_vpn_check.service" ];
     };
-
-    systemd.services.borgbackup-job-proxy_sparkyfitness.onFailure = [ "unit-status@%n.service" ];
   };
 }

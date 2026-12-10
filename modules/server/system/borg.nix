@@ -11,9 +11,11 @@
   };
  
   flake.modules.nixos.server = { 
-    # Important: 
-    # To read files from an other group the group has the specified in the config 
-    # giving the borg user the group does not work!
+    # Borg jobs run as user "borg" with the service's group (job option `group`),
+    # which becomes the process's primary group. The data therefore only needs to
+    # be group-readable (dirs 0750, files 0640). Use `my.permissions` to declare
+    # that plus the writer UMask instead of chmod-ing in preHook: preHook runs as
+    # borg on a read-only filesystem and cannot change ownership/permissions.
     #
     # For backup to fritz_behns
     # borg users ~/.ssh/id_ed25519.pub must be added to authorized_key in DiskStation

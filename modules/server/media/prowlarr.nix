@@ -1,5 +1,7 @@
 {
   flake.modules.nixos.server = {
+    my.permissions.dataGroups.media.writers = [ "prowlarr" ];
+
     services.prowlarr = { 
       enable = true;
       openFirewall = false;

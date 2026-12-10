@@ -1,14 +1,14 @@
 {
-  flake.modules.nixos.server = { config, lib, ... }: let
-    default_borg_settings = import ../system/_borg_settings.nix { inherit config; };
-  in {
+  flake.modules.nixos.server = { config, lib, ... }: {
     services.baikal = {
       enable = true;
       virtualHost = null;
     };
 
-    systemd.services."phpfpm-${config.services.baikal.pool}".serviceConfig.StateDirectoryMode =
-      lib.mkForce "0750";
+    systemd.services."phpfpm-${config.services.baikal.pool}".serviceConfig = {
+      StateDirectoryMode = lib.mkForce "0750";
+      UMask = lib.mkForce "0027";
+    };
 
     # Override the nginx config from:
     # https://github.com/NixOS/nixpkgs/blob/nixos-unstable/nixos/modules/services/web-apps/baikal.nix
@@ -44,31 +44,19 @@
       ];
     };
 
-    services.borgbackup.jobs.fritz_behns_baikal = default_borg_settings // {
+    my.backups.baikal = {
+      paths = [ "/var/lib/baikal" ];
       group = "baikal";
-      paths = "/var/lib/baikal";
-      repo = "ssh://Stroby@192.168.178.39/volume1/BackUp/asus_server/baikal";
-      startAt = "*-*-* 04:45";
-    };
-
-    services.borgbackup.jobs.proxy_baikal = default_borg_settings // {
-      group = "baikal";
-      paths = "/var/lib/baikal";
-      repo = "ssh://root@10.0.0.1/backup/baikal";
-      startAt = "*-*-* 04:50";
-    };
-
-    systemd.services.borgbackup-job-fritz_behns_baikal = {
-      vpnConfinement = {
-        enable = true;
-        vpnNamespace = "fritz";
+      repos = {
+        fritz_behns = {
+          externalPath = "/volume1/BackUp/asus_server/baikal";
+          startAt = "*-*-* 04:45";
+        };
+        proxy = {
+          externalPath = "/backup/baikal";
+          startAt = "*-*-* 04:50";
+        };
       };
-
-      onFailure = [ "unit-status@%n.service" ];
-      requires = [ "fritz_behns_vpn_check.service" ];
-      after = [ "fritz_behns_vpn_check.service" ];
     };
-
-    systemd.services.borgbackup-job-proxy_baikal.onFailure = [ "unit-status@%n.service" ];
   };
 }
