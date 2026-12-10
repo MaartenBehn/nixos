@@ -23,6 +23,7 @@
             file = "/etc/machine-id";
             inInitrd = true;
             how = "symlink";
+            configureParent = true;
           }
         ];
 
@@ -39,6 +40,13 @@
         user = "root";
         group = "root";
         mode = "0777";
+      };
+      # /persistent must be traversable so that symlinked files like
+      # /etc/machine-id can be read by non-root users (e.g. messagebus).
+      "/persistent".d = {
+        user = "root";
+        group = "root";
+        mode = "0755";
       };
     };
   };

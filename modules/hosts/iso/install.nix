@@ -37,7 +37,7 @@
           secrets-key-copy $HOST /mnt/persistent/var/lib/sops-nix/key.txt
           
           echo "==> Create machine-id"
-          mkdir -p /mnt/persistent/etc
+          install -d -m 0755 /mnt/persistent /mnt/persistent/etc
           systemd-machine-id-setup --root="/mnt/persistent"
           chmod 0444 /mnt/persistent/etc/machine-id
         else
