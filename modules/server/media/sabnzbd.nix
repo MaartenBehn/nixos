@@ -37,5 +37,10 @@
         proxyPass = "http://192.168.15.1:7979/"; 
       };
     };
+
+    preservation.preserveAt."/persistent".directories = [
+      "/var/lib/sabnzbd"
+      "/home/sabnzbd"
+    ];
   }; 
 }

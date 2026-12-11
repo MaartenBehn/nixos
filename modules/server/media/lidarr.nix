@@ -87,5 +87,11 @@
           proxyPass = "http://127.0.0.1:8686/"; 
         };
       };
+    preservation.preserveAt."/persistent".directories = [
+      "/var/lib/lidarr"
+      "/var/lib/lidarr-youtube-downloader"
+      "/home/lidarr"
+      "/home/lidarr_build"
+    ];
     };
 }

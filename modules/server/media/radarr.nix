@@ -27,5 +27,8 @@
         proxyPass = "http://192.168.15.1:7878/"; 
       };
     };
+    preservation.preserveAt."/persistent".directories = [
+      "/var/lib/radarr"
+    ];
   };
 }

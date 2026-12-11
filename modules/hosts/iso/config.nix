@@ -29,6 +29,17 @@
     boot.loader.systemd-boot.enable = lib.mkForce false;
     boot.loader.efi.canTouchEfiVariables = lib.mkForce false;
 
+    # Allow working on the live ISO remotely. The root authorized key comes
+    # from flake.modules.nixos.core above (config.my.username = "root").
+    services.openssh = {
+      enable = true;
+      settings = {
+        PermitRootLogin = "prohibit-password";
+        PasswordAuthentication = false;
+        KbdInteractiveAuthentication = false;
+      };
+    };
+
     # Autologin as the configured user
     services.displayManager.autoLogin = {
       enable = true;

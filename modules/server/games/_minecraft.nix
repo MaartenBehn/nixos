@@ -100,5 +100,8 @@
         };
       };
     };
+    preservation.preserveAt."/persistent".directories = [
+      "/var/lib/minecraft"
+    ];
   };
 }

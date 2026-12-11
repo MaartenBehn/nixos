@@ -76,5 +76,9 @@
             '';
         };
       };
+    preservation.preserveAt."/persistent".directories = [
+      "/var/lib/actual-server"
+      "/home/actual"
+    ];
     };
 }

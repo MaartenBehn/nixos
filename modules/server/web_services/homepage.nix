@@ -393,5 +393,8 @@ in {
           };
         };
       };
+    preservation.preserveAt."/persistent".directories = [
+      "/var/lib/private/homepage-dashboard"
+    ];
     };
 }

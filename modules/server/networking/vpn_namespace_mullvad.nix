@@ -6,7 +6,7 @@
     owner = "root"; 
   };
 
-  flake.modules.nixos.server = { inputs, config, ... }: { 
+  flake.modules.nixos.server = { inputs, config, pkgs, ... }: { 
 
     imports = [
       inputs.vpn-confinement.nixosModules.default
@@ -45,6 +45,7 @@
     '';
 
     systemd.services."mullvad" = {
+      path = [ pkgs.iproute2 pkgs.gnugrep ];
       preStart = ''
       # Purge any lingering network namespace and associated veth interfaces from previous runs
       ip netns del mullvad 2>/dev/null || true
@@ -53,6 +54,9 @@
       done
       '';
     };
+    preservation.preserveAt."/persistent".directories = [
+      "/home/mullvad_proxy"
+    ];
   };
 }
 

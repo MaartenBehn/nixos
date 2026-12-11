@@ -27,5 +27,8 @@
           '';
       };
     };
+    preservation.preserveAt."/persistent".directories = [
+      "/var/lib/private/jellyseerr"
+    ];
   };
 }

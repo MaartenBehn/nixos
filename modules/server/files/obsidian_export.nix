@@ -24,5 +24,9 @@
         '';
       };
     };
+    preservation.preserveAt."/persistent".directories = [
+      "/var/lib/obsidian_export"
+      "/home/obsidian_export"
+    ];
   };
 }

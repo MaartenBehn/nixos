@@ -27,5 +27,8 @@
         proxyPass = "http://192.168.15.1:6969/"; 
       };
     };
+    preservation.preserveAt."/persistent".directories = [
+      "/var/lib/whisparr"
+    ];
   };
 }

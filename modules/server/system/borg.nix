@@ -23,7 +23,14 @@
 
     users.users.borg = {
       isNormalUser = true;
+      home = "/var/lib/borg";
+      createHome = true;
     };
+
+    # Borg's home holds the client SSH key, known_hosts and its cache/security
+    # state. Keep it on the persistent volume and declare it here so disabling
+    # this module (underscore prefix) also drops the borg service state.
+    preservation.preserveAt."/persistent".directories = [ "/var/lib/borg" ];
   };
 
   flake.modules.homeManager.server = { pkgs, ... }: let

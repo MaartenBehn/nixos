@@ -56,5 +56,8 @@ in {
     };
 
     services.audiomuse-ai.plugins.beets_package = wrappedBeets; 
+    preservation.preserveAt."/persistent".directories = [
+      "/var/lib/beets"
+    ];
   };
 }

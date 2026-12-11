@@ -1,5 +1,5 @@
 {
-  flake.modules.nixos.server = {
+  flake.modules.nixos.server = { config, lib, ... }: {
 
     # Media Folders: 
     # /media
@@ -46,5 +46,10 @@
         startAt = "*-*-* 01:30";
       };
     };
+
+    preservation.preserveAt."/persistent".directories = [
+      "/var/lib/jellyfin"
+      "/var/cache/jellyfin"
+    ];
   };
 }

@@ -188,5 +188,13 @@
         User       = "root";
       };  
     };
+    preservation.preserveAt."/persistent".directories = [
+      {
+        directory = "/var/lib/hass";
+        user = "hass";
+        group = "hass";
+        mode = "0755";
+      }
+    ];
   };
 }

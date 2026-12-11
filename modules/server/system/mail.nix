@@ -105,5 +105,13 @@
           proxyPass = "http://127.0.0.1:1323";
         };
       };
+    preservation.preserveAt."/persistent".directories = [
+      "/var/lib/maddy"
+      "/var/lib/postfix"
+      "/var/spool/postfix"
+      "/var/lib/dovecot"
+      "/var/lib/rspamd"
+      "/var/lib/redis-rspamd"
+    ];
     };
 }

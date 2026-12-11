@@ -15,5 +15,8 @@
         proxyWebsockets = true; 
       };
     }; 
+    preservation.preserveAt."/persistent".directories = [
+      "/var/lib/private/ntfy-sh"
+    ];
   };
 }

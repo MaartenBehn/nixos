@@ -42,7 +42,7 @@ in {
         ''
       );
 
-      system.activationScripts.setupSecrets.deps = [ "install-baked-sops-key" ];
+      system.activationScripts.setupSecrets.deps = lib.optional (bakedKey != "") "install-baked-sops-key";
       
       warnings = lib.optional (!hasKeyFile)
         "isoBakedKey: ${iso_sops_key_path} not found; ISO will build without a baked sops age key.";

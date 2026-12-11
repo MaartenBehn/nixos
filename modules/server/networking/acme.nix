@@ -30,5 +30,9 @@
       };
 
       users.users.nginx.extraGroups = [ "acme" ];
+
+      preservation.preserveAt."/persistent".directories = [
+        "/var/lib/acme"
+      ];
     });
 }

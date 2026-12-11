@@ -70,5 +70,9 @@
         proxyPass = "http://127.0.0.1:3000/";
       };
     };
+    preservation.preserveAt."/persistent".directories = [
+      "/home/mmdl"
+      "/srv/mmdl"
+    ];
   };
 }

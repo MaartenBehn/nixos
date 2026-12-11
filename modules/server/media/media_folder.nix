@@ -7,10 +7,9 @@
       dirMode = "2770";
       acl = "rwx";
       umask = "0007";
-      # Normalise the existing library on activation. New files are already
-      # covered by the setgid bit, the default ACL and the writer UMask, so this
-      # can be disabled once the tree has been migrated.
       recursive = true;
     };
+
+    preservation.preserveAt."/persistent".directories = [ "/media" ];
   };
 }

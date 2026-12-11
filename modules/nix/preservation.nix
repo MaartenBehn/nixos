@@ -14,8 +14,9 @@
             directory = "/var/lib/nixos";
             inInitrd = true;
           }
-          "/var/lib/systemd/timers"
-          "/var/lib/systemd/linger"
+          "/var/lib/systemd"
+          "/var/lib/sops-nix"
+          "/etc/ssh"
         ];
 
         files = [

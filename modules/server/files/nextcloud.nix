@@ -68,5 +68,9 @@
         startAt = "Sat 04:15";
       };
     };
+    preservation.preserveAt."/persistent".directories = [
+      "/var/lib/nextcloud"
+      "/var/lib/redis-nextcloud"
+    ];
   };
 }

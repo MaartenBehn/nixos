@@ -40,5 +40,13 @@ full topic: %prefix%/%topic%/
         proxyWebsockets = true;
       };
     };
+    preservation.preserveAt."/persistent".directories = [
+      {
+        directory = "/var/lib/mosquitto";
+        user = "mosquitto";
+        group = "mosquitto";
+        mode = "0755";
+      }
+    ];
   };
 }

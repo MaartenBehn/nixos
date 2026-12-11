@@ -69,5 +69,9 @@
         startAt = "Sat 04:00";
       };
     };
+    preservation.preserveAt."/persistent".directories = [
+      "/var/lib/immich"
+      "/var/lib/redis-immich"
+    ];
   };
 }

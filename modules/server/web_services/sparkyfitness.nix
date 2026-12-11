@@ -183,5 +183,8 @@
         };
       };
     };
+    preservation.preserveAt."/persistent".directories = [
+      "/var/lib/sparkyfitness"
+    ];
   };
 }

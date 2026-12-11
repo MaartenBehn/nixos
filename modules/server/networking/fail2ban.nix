@@ -286,5 +286,8 @@
           ignoreregex =
         '';
       } // nginxStatusFilters;
+    preservation.preserveAt."/persistent".directories = [
+      "/var/lib/fail2ban"
+    ];
     };
 }

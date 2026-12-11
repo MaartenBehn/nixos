@@ -37,5 +37,8 @@
         autovacuum_analyze_scale_factor = 0.02;
       };
     };
+    preservation.preserveAt."/persistent".directories = [
+      "/var/lib/postgresql"
+    ];
   };
 }

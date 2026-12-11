@@ -100,5 +100,9 @@
         };
       };
     };
+    preservation.preserveAt."/persistent".directories = [
+      "/var/lib/vaultwarden"
+      "/var/local/vaultwarden"
+    ];
   };
 }

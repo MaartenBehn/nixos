@@ -27,5 +27,8 @@
         proxyPass = "http://192.168.15.1:9696/"; 
       };
     };
+    preservation.preserveAt."/persistent".directories = [
+      "/var/lib/private/prowlarr"
+    ];
   };
 }

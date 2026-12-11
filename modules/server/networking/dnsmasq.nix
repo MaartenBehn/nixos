@@ -21,6 +21,10 @@ in {
         ]) [ config.my.domains.public ]);
       };
     };
+
+    preservation.preserveAt."/persistent".directories = [
+      "/var/lib/dnsmasq"
+    ];
   };
 
   flake.modules.nixos.pigman = { config, lib, ... }: {
@@ -49,5 +53,8 @@ in {
         ]) asus_public);
       };
     };
+    preservation.preserveAt."/persistent".directories = [
+      "/var/lib/dnsmasq"
+    ];
   };
 }

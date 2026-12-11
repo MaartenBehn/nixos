@@ -58,5 +58,8 @@
         };
       };
     };
+    preservation.preserveAt."/persistent".directories = [
+      "/var/lib/baikal"
+    ];
   };
 }

@@ -201,5 +201,9 @@
         };
       };
     };
+    preservation.preserveAt."/persistent".directories = [
+      "/var/lib/gitlab"
+      "/var/lib/redis-gitlab"
+    ];
   };
 }

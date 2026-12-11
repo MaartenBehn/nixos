@@ -59,5 +59,8 @@
         proxyPass = "http://127.0.0.1:4533/"; 
       };
     };
+    preservation.preserveAt."/persistent".directories = [
+      "/var/lib/navidrome"
+    ];
   };
 }

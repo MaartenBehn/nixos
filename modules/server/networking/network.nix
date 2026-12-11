@@ -22,5 +22,14 @@
       dhcpcd.extraConfig = '' nohook resolv.conf '';
       nameservers = [ "1.1.1.1" "1.0.0.1" ];
     };
+
+    config.preservation.preserveAt."/persistent".directories = [
+      "/etc/NetworkManager"
+      "/var/lib/NetworkManager"
+      "/var/lib/dhcpcd"
+      "/var/lib/dhparams"
+      "/var/lib/knot-resolver"
+      "/var/lib/nftables"
+    ];
   };
 }

@@ -27,6 +27,9 @@
         proxyPass = "http://192.168.15.1:8989/"; 
       };
     };
+    preservation.preserveAt."/persistent".directories = [
+      "/var/lib/sonarr"
+    ];
   };
 }
 

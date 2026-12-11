@@ -76,5 +76,8 @@
         proxyWebsockets = true;    
       };
     };
+    preservation.preserveAt."/persistent".directories = [
+      "/var/lib/private/wanderer"
+    ];
   };
 }

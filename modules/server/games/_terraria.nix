@@ -109,5 +109,8 @@
     # stroby.backup.terraria.paths = [
     # 	dataDir
     #];
+    preservation.preserveAt."/persistent".directories = [
+      "/var/lib/terraria"
+    ];
   };
 }

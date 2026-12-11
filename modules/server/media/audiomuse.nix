@@ -77,5 +77,10 @@
         };
       };
     };
+    preservation.preserveAt."/persistent".directories = [
+      "/var/lib/audiomuse-ai"
+      "/var/lib/redis-audiomuse"
+      "/home/audio_muse"
+    ];
   };
 }

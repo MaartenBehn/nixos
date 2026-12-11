@@ -76,6 +76,14 @@ SLSKD_PASSWORD=SoulSeek+240803
         };
       };
 
+      # vpnConfinement bind-mounts the configured directories, so they must
+      # exist before the service starts (otherwise it fails with 226/NAMESPACE).
+      systemd.tmpfiles.rules = [
+        "d /media/downloads/temp/soulseek 2770 slskd media -"
+        "d /media/downloads/soulseek 2770 slskd media -"
+        "d /media/upload/soulseek 2770 slskd media -"
+      ];
+
       vpnNamespaces.mullvad = {
         portMappings = [
           { 
@@ -91,5 +99,8 @@ SLSKD_PASSWORD=SoulSeek+240803
           proxyPass = lib.mkForce "http://192.168.15.1:5030/"; 
         };
       };
+    preservation.preserveAt."/persistent".directories = [
+      "/var/lib/slskd"
+    ];
     };
 }

@@ -103,5 +103,8 @@
         Persistent = true;
       };
     };
+    preservation.preserveAt."/persistent".directories = [
+      "/var/lib/sys-health-ntfy"
+    ];
   };
 }
