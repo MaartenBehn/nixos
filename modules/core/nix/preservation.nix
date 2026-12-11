@@ -1,5 +1,6 @@
 { inputs, ... }: {
   flake.modules.nixos.core = { config, lib, ... }: {
+
     imports = [
       inputs.preservation.nixosModules.default
     ];
@@ -37,17 +38,15 @@
     };
 
     systemd.tmpfiles.settings."40-large-tmp" = lib.mkIf config.preservation.enable {
-      "/persistent/tmp".D = {
-        user = "root";
-        group = "root";
-        mode = "0777";
-      };
-      # /persistent must be traversable so that symlinked files like
-      # /etc/machine-id can be read by non-root users (e.g. messagebus).
       "/persistent".d = {
         user = "root";
         group = "root";
         mode = "0755";
+      };
+      "/persistent/tmp".D = {
+        user = "root";
+        group = "root";
+        mode = "0777";
       };
     };
   };

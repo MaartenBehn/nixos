@@ -20,9 +20,7 @@
         "*/.stfolder"
         "*/.DS_Store"
       ];
-      # The photo tree is large and managed by the media group already; skip the
-      # recursive permission fixup so backups do not walk the whole library.
-      autoPermissions = false;
+      permissions.enable = false;
       serviceConfig = {
         ReadWritePaths = [ srcDir repoPath ];
         UMask = "0007";

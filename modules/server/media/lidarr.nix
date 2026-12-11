@@ -16,7 +16,7 @@
 
     in {
 
-      my.permissions.dataGroups.media.writers = [ "lidarr" ];
+      my.data_groups.media.writers = [ "lidarr" ];
 
       services.lidarr = { 
         enable = true;

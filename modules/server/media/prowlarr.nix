@@ -1,6 +1,6 @@
 {
   flake.modules.nixos.server = {
-    my.permissions.dataGroups.media.writers = [ "prowlarr" ];
+    my.data_groups.media.writers = [ "prowlarr" ];
 
     services.prowlarr = { 
       enable = true;

@@ -10,7 +10,7 @@ SLSKD_PASSWORD=SoulSeek+240803
       };
     in {
 
-      my.permissions.dataGroups.media.writers = [ "slskd" ];
+      my.data_groups.media.writers = [ "slskd" ];
 
       services.slskd = { 
         enable = true;

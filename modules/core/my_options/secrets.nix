@@ -70,7 +70,7 @@ in {
         path = resolvePath value.path;
         inherit (value) mode;
         inherit (value) neededForUsers;
-        sopsFile = ../../.sops.secretspec.yaml;
+        sopsFile = ../../../.sops.secretspec.yaml;
       }) config.my.secrets;
 
       environment.systemPackages = let

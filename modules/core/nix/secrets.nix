@@ -10,7 +10,7 @@
       inputs.sops-nix.nixosModules.sops
     ];
 
-    sops.defaultSopsFile = ../../.sops.secretspec.yaml;
+    sops.defaultSopsFile = ../../../.sops.secretspec.yaml;
     sops.defaultSopsFormat = "yaml";
 
     sops.age.sshKeyPaths = [];

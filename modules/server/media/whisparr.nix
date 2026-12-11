@@ -1,6 +1,6 @@
 {
   flake.modules.nixos.server = {
-    my.permissions.dataGroups.media.writers = [ "whisparr" ];
+    my.data_groups.media.writers = [ "whisparr" ];
 
     services.whisparr = { 
       enable = true;

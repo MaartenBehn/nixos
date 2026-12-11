@@ -1,6 +1,7 @@
 {
   flake.modules.nixos.server = {
-    my.permissions.dataGroups.notes = {
+    my.data_groups.notes = {
+      enable = true;
       path = "/notes";
       owner = "syncthing";
       group = "notes";

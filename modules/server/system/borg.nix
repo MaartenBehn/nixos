@@ -4,19 +4,25 @@
     owner = "borg"; 
   };
 
+  my.secrets.server."borg_ssh_private_key" = {
+    bitwarden = { name = "Borg ssh"; field = "private_key"; };
+    path = "/var/lib/borg/.ssh/id_ed25519";
+    owner = "borg";
+  };
+
+  my.secrets.server."borg_ssh_key_public_key" = {
+    bitwarden = { name = "Borg ssh"; field = "public_key"; };
+    path = "/var/lib/borg/.ssh/id_ed25519.pub";
+    owner = "borg";
+  };
+
   flake.modules.nixos.proxy = { config, ... }: {
     users.users.root.openssh.authorizedKeys.keys = [
-      "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOqfY1rBsrJ9FDXzbSdKlh6X0DPzNkbVkLGH7ZovFlQx borg@stroby-asus"
+      "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHKZGg3WHh7ZQHMwtv3Avm2598XEpUhePuIAuJyW8Lk3 borg@stroby-asus"
     ];
   };
  
   flake.modules.nixos.server = { 
-    # Borg jobs run as user "borg" with the service's group (job option `group`),
-    # which becomes the process's primary group. The data therefore only needs to
-    # be group-readable (dirs 0750, files 0640). Use `my.permissions` to declare
-    # that plus the writer UMask instead of chmod-ing in preHook: preHook runs as
-    # borg on a read-only filesystem and cannot change ownership/permissions.
-    #
     # For backup to fritz_behns
     # borg users ~/.ssh/id_ed25519.pub must be added to authorized_key in DiskStation
     # https://blog.aaronlenoir.com/2018/05/06/ssh-into-synology-nas-with-ssh-key/
@@ -27,10 +33,17 @@
       createHome = true;
     };
 
-    # Borg's home holds the client SSH key, known_hosts and its cache/security
-    # state. Keep it on the persistent volume and declare it here so disabling
-    # this module (underscore prefix) also drops the borg service state.
-    preservation.preserveAt."/persistent".directories = [ "/var/lib/borg" ];
+    preservation.preserveAt."/persistent".directories = [ 
+      "/var/lib/borg/.config"
+      "/var/lib/borg/.cache"
+    ];
+   
+    # sops installs the client key as /var/lib/borg/.ssh/id_ed25519 (a symlink
+    # into /run/secrets), so the directory must exist before setupSecrets runs.
+    systemd.tmpfiles.rules = [
+      "d /var/lib/borg/.ssh 0700 borg users -"
+    ];
+
   };
 
   flake.modules.homeManager.server = { pkgs, ... }: let

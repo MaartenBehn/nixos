@@ -1,7 +1,7 @@
 {
   flake.modules.nixos.server = { pkgs, config , ... }: { 
 
-    my.permissions.dataGroups.media.writers = [ "qbittorrent-nox" ];
+    my.data_groups.media.writers = [ "qbittorrent-nox" ];
 
     vpnNamespaces.mullvad = {
       portMappings = [

@@ -1,6 +1,7 @@
 {
   flake.modules.nixos.server = { config, ... }: {
-    my.permissions.dataGroups.media = {
+    my.data_groups.media = {
+      enable = true;
       path = "/media";
       owner = config.my.username;
       group = "media";

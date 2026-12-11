@@ -37,7 +37,7 @@
       owner = "audiomuse";
     };
 
-    my.permissions.dataGroups.media.members = [ "audiomuse" ];
+    my.data_groups.media.members = [ "audiomuse" ];
 
     services.audiomuse-ai = {
       enable = true;

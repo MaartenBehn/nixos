@@ -6,7 +6,7 @@
       port = 8082;
     };
     
-    my.permissions.dataGroups.media.members = [ config.services.audiobookshelf.user ];
+    my.data_groups.media.members = [ config.services.audiobookshelf.user ];
 
     my.web_services."audiobookshelf" = {
       domains = "all";

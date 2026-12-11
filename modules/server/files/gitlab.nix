@@ -189,7 +189,7 @@
       paths = [ "${config.services.gitlab.statePath}/backup" ];
       group = "gitlab";
       exclude = [ "**/*.tmp" ];
-      permissionsAfter = [ "gitlab-backup.service" ];
+      permissions.after = [ "gitlab-backup.service" ];
       repos = {
         fritz_behns = {
           externalPath = "/volume1/BackUp/asus_server/gitlab";

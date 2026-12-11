@@ -1,6 +1,6 @@
 {
   flake.modules.nixos.server = {
-    my.permissions.dataGroups.media.writers = [ "sonarr" ];
+    my.data_groups.media.writers = [ "sonarr" ];
 
     services.sonarr = { 
       enable = true;

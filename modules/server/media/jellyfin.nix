@@ -22,7 +22,7 @@
     # show groups: getent group
     # show facl: getfacl 
 
-    my.permissions.dataGroups.media.writers = [ "jellyfin" ];
+    my.data_groups.media.writers = [ "jellyfin" ];
     
     services.jellyfin.enable = true;
 
