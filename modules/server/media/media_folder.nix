@@ -11,6 +11,13 @@
       recursive = true;
     };
 
-    preservation.preserveAt."/persistent".directories = [ "/media" ];
+    preservation.preserveAt."/persistent".directories = [
+      {
+        directory = "/media";
+        user = config.my.username;
+        group = "media";
+        mode = "2770";
+      }
+    ];
   };
 }

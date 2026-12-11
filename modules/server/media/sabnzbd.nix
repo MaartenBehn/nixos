@@ -39,8 +39,12 @@
     };
 
     preservation.preserveAt."/persistent".directories = [
-      "/var/lib/sabnzbd"
-      "/home/sabnzbd"
+      {
+        directory = "/var/lib/sabnzbd";
+        user = "sabnzbd";
+        group = "sabnzbd";
+        mode = "0700";
+      }
     ];
   }; 
 }

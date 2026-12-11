@@ -57,7 +57,12 @@ in {
 
     services.audiomuse-ai.plugins.beets_package = wrappedBeets; 
     preservation.preserveAt."/persistent".directories = [
-      "/var/lib/beets"
+      {
+        directory = "/var/lib/beets";
+        user = "beets";
+        group = "media";
+        mode = "2770";
+      }
     ];
   };
 }

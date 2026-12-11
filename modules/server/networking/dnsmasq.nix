@@ -23,7 +23,12 @@ in {
     };
 
     preservation.preserveAt."/persistent".directories = [
-      "/var/lib/dnsmasq"
+      {
+        directory = "/var/lib/dnsmasq";
+        user = "root";
+        group = "root";
+        mode = "0755";
+      }
     ];
   };
 
@@ -54,7 +59,12 @@ in {
       };
     };
     preservation.preserveAt."/persistent".directories = [
-      "/var/lib/dnsmasq"
+      {
+        directory = "/var/lib/dnsmasq";
+        user = "root";
+        group = "root";
+        mode = "0755";
+      }
     ];
   };
 }

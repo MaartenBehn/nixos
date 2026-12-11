@@ -34,7 +34,18 @@
       };
     };
     preservation.preserveAt."/persistent".directories = [
-      "/var/lib/syncthing"
+      {
+        directory = "/var/lib/syncthing/default";
+        user = "syncthing";
+        group = "syncthing";
+        mode = "0700";
+      }
+      {
+        directory = "/var/lib/syncthing/config";
+        user = "syncthing";
+        group = "syncthing";
+        mode = "0700";
+      }
     ];
   };
 }

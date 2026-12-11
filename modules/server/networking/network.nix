@@ -23,13 +23,33 @@
       nameservers = [ "1.1.1.1" "1.0.0.1" ];
     };
 
+    # Only keep the mutable bits. /etc/NetworkManager itself also contains
+    # nix-store symlinks, so preserve just the generated connection profiles.
     config.preservation.preserveAt."/persistent".directories = [
-      "/etc/NetworkManager"
-      "/var/lib/NetworkManager"
-      "/var/lib/dhcpcd"
-      "/var/lib/dhparams"
-      "/var/lib/knot-resolver"
-      "/var/lib/nftables"
+      {
+        directory = "/etc/NetworkManager/system-connections";
+        user = "root";
+        group = "root";
+        mode = "0700";
+      }
+      {
+        directory = "/var/lib/NetworkManager";
+        user = "root";
+        group = "root";
+        mode = "0755";
+      }
+      {
+        directory = "/var/lib/dhparams";
+        user = "root";
+        group = "root";
+        mode = "0755";
+      }
+      {
+        directory = "/var/lib/nftables";
+        user = "root";
+        group = "root";
+        mode = "0755";
+      }
     ];
   };
 }

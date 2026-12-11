@@ -52,7 +52,12 @@
       };
     };
     preservation.preserveAt."/persistent".directories = [
-      "/var/lib/goaccess"
+      {
+        directory = "/var/lib/goaccess";
+        user = "root";
+        group = "root";
+        mode = "0755";
+      }
     ];
   };
 }

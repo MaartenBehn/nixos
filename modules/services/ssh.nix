@@ -8,14 +8,6 @@ in {
           StrictHostKeyChecking accept-new
       '';
     };
-
-    systemd.tmpfiles.settings."50-user-ssh" = {
-      "/home/${config.my.username}/.ssh".d = {
-        user = config.my.username;
-        group = "users";
-        mode = "0700";
-      };
-    };  
   };
 
   flake.modules.homeManager.cli.programs.ssh = { 

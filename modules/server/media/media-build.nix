@@ -1205,7 +1205,7 @@
             set feats $bf[4]
           end
           if contains -- preservation (string split , -- "$feats")
-            set remote_workdir /persistent/tmp
+            set remote_workdir /tmp/large
           end
           test -n "$target"; or continue
           if test "$cpu_only" -eq 0; and not has_feature "$feats" nvidia-gpu

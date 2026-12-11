@@ -73,6 +73,7 @@
       };
         
       systemd.services.maddy.serviceConfig.EnvironmentFile = config.sops.templates."maddy.env".path;
+      systemd.services.maddy.serviceConfig.StateDirectoryMode = "0700";
 
       sops.templates."maddy.env" = {
         content = ''
@@ -105,13 +106,14 @@
           proxyPass = "http://127.0.0.1:1323";
         };
       };
+    # Only maddy is used; the postfix/dovecot/rspamd state dirs were stale.
     preservation.preserveAt."/persistent".directories = [
-      "/var/lib/maddy"
-      "/var/lib/postfix"
-      "/var/spool/postfix"
-      "/var/lib/dovecot"
-      "/var/lib/rspamd"
-      "/var/lib/redis-rspamd"
+      {
+        directory = "/var/lib/maddy";
+        user = "maddy";
+        group = "maddy";
+        mode = "0700";
+      }
     ];
     };
 }

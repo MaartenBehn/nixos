@@ -16,7 +16,12 @@
       };
     };
     preservation.preserveAt."/persistent".directories = [
-      "/var/lib/audiobookshelf"
+      {
+        directory = "/var/lib/audiobookshelf";
+        user = "audiobookshelf";
+        group = "audiobookshelf";
+        mode = "0700";
+      }
     ];
   };
 }

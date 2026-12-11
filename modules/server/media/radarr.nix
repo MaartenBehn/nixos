@@ -28,7 +28,12 @@
       };
     };
     preservation.preserveAt."/persistent".directories = [
-      "/var/lib/radarr"
+      {
+        directory = "/var/lib/radarr";
+        user = "radarr";
+        group = "radarr";
+        mode = "0700";
+      }
     ];
   };
 }

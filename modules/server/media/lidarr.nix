@@ -88,10 +88,18 @@
         };
       };
     preservation.preserveAt."/persistent".directories = [
-      "/var/lib/lidarr"
-      "/var/lib/lidarr-youtube-downloader"
-      "/home/lidarr"
-      "/home/lidarr_build"
+      {
+        directory = "/var/lib/lidarr";
+        user = "lidarr";
+        group = "lidarr";
+        mode = "0700";
+      }
+      {
+        directory = "/var/lib/lidarr-youtube-downloader";
+        user = "lidarr";
+        group = "lidarr";
+        mode = "0700";
+      }
     ];
     };
 }

@@ -101,8 +101,18 @@
       };
     };
     preservation.preserveAt."/persistent".directories = [
-      "/var/lib/vaultwarden"
-      "/var/local/vaultwarden"
+      {
+        directory = "/var/lib/vaultwarden";
+        user = "vaultwarden";
+        group = "vaultwarden";
+        mode = "0750";
+      }
+      {
+        directory = "/var/local/vaultwarden";
+        user = "vaultwarden";
+        group = "vaultwarden";
+        mode = "0750";
+      }
     ];
   };
 }

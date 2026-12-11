@@ -15,6 +15,8 @@
         proxyWebsockets = true; 
       };
     }; 
+    # ntfy-sh runs with DynamicUser, so its StateDirectory lives under
+    # /var/lib/private with a systemd-managed owner.
     preservation.preserveAt."/persistent".directories = [
       "/var/lib/private/ntfy-sh"
     ];

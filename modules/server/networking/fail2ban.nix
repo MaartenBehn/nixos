@@ -287,7 +287,12 @@
         '';
       } // nginxStatusFilters;
     preservation.preserveAt."/persistent".directories = [
-      "/var/lib/fail2ban"
+      {
+        directory = "/var/lib/fail2ban";
+        user = "root";
+        group = "root";
+        mode = "0750";
+      }
     ];
     };
 }

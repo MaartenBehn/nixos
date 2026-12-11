@@ -28,7 +28,12 @@
       };
     };
     preservation.preserveAt."/persistent".directories = [
-      "/var/lib/sonarr"
+      {
+        directory = "/var/lib/sonarr";
+        user = "sonarr";
+        group = "sonarr";
+        mode = "0700";
+      }
     ];
   };
 }

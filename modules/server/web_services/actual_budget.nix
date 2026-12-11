@@ -76,9 +76,17 @@
             '';
         };
       };
+    # The backup job above reads as group "actual"; files created by the
+    # server inherit that group thanks to the setgid bit.
+    users.groups.actual = { };
+
     preservation.preserveAt."/persistent".directories = [
-      "/var/lib/actual-server"
-      "/home/actual"
+      {
+        directory = "/var/lib/actual-server";
+        user = "root";
+        group = "actual";
+        mode = "2750";
+      }
     ];
     };
 }

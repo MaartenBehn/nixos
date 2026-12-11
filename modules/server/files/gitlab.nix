@@ -202,8 +202,18 @@
       };
     };
     preservation.preserveAt."/persistent".directories = [
-      "/var/lib/gitlab"
-      "/var/lib/redis-gitlab"
+      {
+        directory = "/var/gitlab/state";
+        user = "gitlab";
+        group = "gitlab";
+        mode = "0700";
+      }
+      {
+        directory = "/var/lib/redis-gitlab";
+        user = "gitlab";
+        group = "gitlab";
+        mode = "0700";
+      }
     ];
   };
 }

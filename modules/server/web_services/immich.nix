@@ -70,8 +70,18 @@
       };
     };
     preservation.preserveAt."/persistent".directories = [
-      "/var/lib/immich"
-      "/var/lib/redis-immich"
+      {
+        directory = "/var/lib/immich";
+        user = "immich";
+        group = "immich";
+        mode = "0750";
+      }
+      {
+        directory = "/var/lib/redis-immich";
+        user = "redis-immich";
+        group = "redis-immich";
+        mode = "0700";
+      }
     ];
   };
 }

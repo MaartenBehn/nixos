@@ -18,6 +18,12 @@
           "/var/lib/systemd"
           "/var/lib/sops-nix"
           "/etc/ssh"
+          {
+            directory = "/tmp/large";
+            user = "root";
+            group = "root";
+            mode = "0777";
+          }
         ];
 
         files = [
@@ -25,25 +31,13 @@
             file = "/etc/machine-id";
             inInitrd = true;
             how = "symlink";
-            configureParent = true;
           }
         ];
-
-        users.${config.my.username} = {
-          directories = [
-          ];
-          files = [ ];
-        };
       };
     };
 
     systemd.tmpfiles.settings."40-large-tmp" = lib.mkIf config.preservation.enable {
-      "/persistent".d = {
-        user = "root";
-        group = "root";
-        mode = "0755";
-      };
-      "/persistent/tmp".D = {
+      "/persistent/tmp/large".D = {
         user = "root";
         group = "root";
         mode = "0777";

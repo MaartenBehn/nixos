@@ -25,8 +25,12 @@
       };
     };
     preservation.preserveAt."/persistent".directories = [
-      "/var/lib/obsidian_export"
-      "/home/obsidian_export"
+      {
+        directory = "/var/lib/obsidian_export";
+        user = "obsidian_export";
+        group = "nginx";
+        mode = "0755";
+      }
     ];
   };
 }

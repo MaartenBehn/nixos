@@ -138,7 +138,12 @@
         #"/var/cache"
 
         # main user (dotfiles, ssh keys, filebrowser db, qBittorrent, ...)
-        "/home/stroby"
+        {
+          directory = "/home/stroby";
+          user = "stroby";
+          group = "users";
+          mode = "0700";
+        }
 
         # leftovers of `_`-prefixed (skipped by import-tree) / disabled modules:
         # preserve only their specific private state dirs, NOT the whole
@@ -153,9 +158,19 @@
         "/home/texlyre"
 
         # host-level / legacy service state kept for safety
-        "/root"
+        {
+          directory = "/root";
+          user = "root";
+          group = "root";
+          mode = "0700";
+        }
         "/opt"
-        "/var/lib/remote_build"
+        {
+          directory = "/var/lib/remote_build";
+          user = "remote_build";
+          group = "remote_build";
+          mode = "0700";
+        }
         "/var/lib/NetworkManager-fortisslvpn"
         "/var/lib/bluetooth"
         "/var/lib/AccountsService"

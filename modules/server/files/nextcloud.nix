@@ -69,8 +69,18 @@
       };
     };
     preservation.preserveAt."/persistent".directories = [
-      "/var/lib/nextcloud"
-      "/var/lib/redis-nextcloud"
+      {
+        directory = "/var/lib/nextcloud";
+        user = "nextcloud";
+        group = "nextcloud";
+        mode = "0700";
+      }
+      {
+        directory = "/var/lib/redis-nextcloud";
+        user = "nextcloud";
+        group = "nextcloud";
+        mode = "0700";
+      }
     ];
   };
 }

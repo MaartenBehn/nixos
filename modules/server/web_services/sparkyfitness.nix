@@ -184,7 +184,12 @@
       };
     };
     preservation.preserveAt."/persistent".directories = [
-      "/var/lib/sparkyfitness"
+      {
+        directory = "/var/lib/sparkyfitness";
+        user = "sparkyfitness";
+        group = "sparkyfitness";
+        mode = "0700";
+      }
     ];
   };
 }

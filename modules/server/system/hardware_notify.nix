@@ -104,7 +104,12 @@
       };
     };
     preservation.preserveAt."/persistent".directories = [
-      "/var/lib/sys-health-ntfy"
+      {
+        directory = "/var/lib/sys-health-ntfy";
+        user = "root";
+        group = "root";
+        mode = "0755";
+      }
     ];
   };
 }

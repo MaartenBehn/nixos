@@ -78,9 +78,12 @@
       };
     };
     preservation.preserveAt."/persistent".directories = [
-      "/var/lib/audiomuse-ai"
-      "/var/lib/redis-audiomuse"
-      "/home/audio_muse"
+      {
+        directory = "/var/lib/audiomuse-ai";
+        user = "audiomuse";
+        group = "audiomuse";
+        mode = "0700";
+      }
     ];
   };
 }

@@ -100,7 +100,12 @@ SLSKD_PASSWORD=SoulSeek+240803
         };
       };
     preservation.preserveAt."/persistent".directories = [
-      "/var/lib/slskd"
+      {
+        directory = "/var/lib/slskd";
+        user = "slskd";
+        group = "slskd";
+        mode = "0700";
+      }
     ];
     };
 }

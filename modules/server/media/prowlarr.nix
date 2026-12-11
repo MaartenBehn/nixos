@@ -27,6 +27,8 @@
         proxyPass = "http://192.168.15.1:9696/"; 
       };
     };
+    # prowlarr runs with DynamicUser, so its StateDirectory lives under
+    # /var/lib/private with a systemd-managed owner.
     preservation.preserveAt."/persistent".directories = [
       "/var/lib/private/prowlarr"
     ];

@@ -34,16 +34,19 @@
     };
 
     preservation.preserveAt."/persistent".directories = [ 
-      "/var/lib/borg/.config"
-      "/var/lib/borg/.cache"
+      {
+        directory = "/var/lib/borg/.config";
+        user = "borg";
+        group = "users";
+        mode = "0700";
+      }
+      {
+        directory = "/var/lib/borg/.cache";
+        user = "borg";
+        group = "users";
+        mode = "0700";
+      }
     ];
-   
-    # sops installs the client key as /var/lib/borg/.ssh/id_ed25519 (a symlink
-    # into /run/secrets), so the directory must exist before setupSecrets runs.
-    systemd.tmpfiles.rules = [
-      "d /var/lib/borg/.ssh 0700 borg users -"
-    ];
-
   };
 
   flake.modules.homeManager.server = { pkgs, ... }: let

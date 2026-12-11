@@ -28,7 +28,12 @@
       };
     };
     preservation.preserveAt."/persistent".directories = [
-      "/var/lib/whisparr"
+      {
+        directory = "/var/lib/whisparr";
+        user = "whisparr";
+        group = "whisparr";
+        mode = "0700";
+      }
     ];
   };
 }

@@ -32,7 +32,12 @@
       users.users.nginx.extraGroups = [ "acme" ];
 
       preservation.preserveAt."/persistent".directories = [
-        "/var/lib/acme"
+        {
+          directory = "/var/lib/acme";
+          user = "acme";
+          group = "acme";
+          mode = "0750";
+        }
       ];
     });
 }

@@ -48,8 +48,18 @@
     };
 
     preservation.preserveAt."/persistent".directories = [
-      "/var/lib/jellyfin"
-      "/var/cache/jellyfin"
+      {
+        directory = "/var/lib/jellyfin";
+        user = "jellyfin";
+        group = "jellyfin";
+        mode = "0700";
+      }
+      {
+        directory = "/var/cache/jellyfin";
+        user = "jellyfin";
+        group = "jellyfin";
+        mode = "0700";
+      }
     ];
   };
 }

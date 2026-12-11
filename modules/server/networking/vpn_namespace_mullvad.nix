@@ -54,9 +54,6 @@
       done
       '';
     };
-    preservation.preserveAt."/persistent".directories = [
-      "/home/mullvad_proxy"
-    ];
   };
 }
 

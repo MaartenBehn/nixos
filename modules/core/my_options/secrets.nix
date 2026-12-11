@@ -73,6 +73,19 @@ in {
         sopsFile = ../../../.sops.secretspec.yaml;
       }) config.my.secrets;
 
+      systemd.tmpfiles.settings."10-secrets" =
+        lib.mergeAttrsList (lib.mapAttrsToList
+          (name: value:
+            let dir = builtins.dirOf (resolvePath value.path); in {
+              ${dir}.d = {
+                user = resolveOwner value.owner;
+                mode = "0700";
+              };
+            })
+          (lib.filterAttrs
+            (name: value: resolvePath value.path != "/run/secrets/${name}")
+            config.my.secrets));
+
       environment.systemPackages = let
 
         all_secrets = lib.mergeAttrsList (lib.attrValues global_config.my.secrets);

@@ -59,7 +59,12 @@
       };
     };
     preservation.preserveAt."/persistent".directories = [
-      "/var/lib/baikal"
+      {
+        directory = "/var/lib/baikal";
+        user = "baikal";
+        group = "baikal";
+        mode = "0750";
+      }
     ];
   };
 }
