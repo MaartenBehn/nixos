@@ -1,28 +1,35 @@
 {
   flake.modules.nixos.server = { pkgs, pkgs-unstable, lib, config, ... }: 
     let 
-      actual_server_folder = "/var/lib/actual-server/";
-      user_files = "user-files";
-      server_files = "server-files";
-      data_dir = "${actual_server_folder}data";
+      actual_server_folder = "/var/lib/actual-server";
+      user_files = actual_server_folder + "/user-files";
+      server_files = actual_server_folder + "/server-files";
+      data_dir = actual_server_folder + "/data";
 
       configFile = pkgs.writeText "config.json" (builtins.toJSON
         {
           trustedProxies = [ "127.0.0.1" ];
-          userFiles = actual_server_folder + user_files;
-          serverFiles = actual_server_folder + server_files;
+          userFiles = user_files;
+          serverFiles = server_files;
         });
     in {
-      my.backups.actual_server = {
-        paths = [ "${actual_server_folder}${user_files}" "${actual_server_folder}${server_files}" ];
+      users.users.actual = {
+        isSystemUser = true;
+        group = "actual";
+      };
+
+      users.groups.actual = {};
+
+      my.backups.actual-budget = {
+        paths = [ user_files server_files data_dir ];
         group = "actual";
         repos.fritz_behns = {
-          externalPath = "/volume1/BackUp/asus_server/actual";
+          externalPath = "/volume1/BackUp/asus_server/actual_budget";
           startAt = "*-*-* 03:00";
         };
       };
 
-      systemd.services."actual-server" = {
+      systemd.services.actual-budget = {
         environment = {
           ACTUAL_CONFIG_PATH = configFile;
           ACTUAL_DATA_DIR = data_dir;
@@ -36,6 +43,7 @@
         after = [ "network.target" ];
 
         serviceConfig = {
+          User = "actual";      
           UMask = "0027";
         };
       };
@@ -63,8 +71,8 @@
         };
 
         on_demand = {
-          startUnits = [ "actual-server.service" ];
-          stopUnits = [ "actual-server.service" ];
+          startUnits = [ "actual-budget.service" ];
+          stopUnits = [ "actual-budget.service" ];
           idleTimeout = 900;
           wakeTimeout = 300;
           check = pkgs.writeScriptBin "on-demand-check-budget" #fish
@@ -76,17 +84,26 @@
             '';
         };
       };
-    # The backup job above reads as group "actual"; files created by the
-    # server inherit that group thanks to the setgid bit.
-    users.groups.actual = { };
 
     preservation.preserveAt."/persistent".directories = [
       {
-        directory = "/var/lib/actual-server";
-        user = "root";
+        directory = user_files;
+        user = "actual";
+        group = "actual";
+        mode = "2750";
+      }
+      {
+        directory = server_files;
+        user = "actual";
+        group = "actual";
+        mode = "2750";
+      }
+      {
+        directory = data_dir;
+        user = "actual";
         group = "actual";
         mode = "2750";
       }
     ];
-    };
+  };
 }

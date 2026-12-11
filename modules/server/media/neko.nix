@@ -70,6 +70,16 @@
       vpnNamespace = "mullvad";
     };
 
+    # podman's rootful image/container storage (oci-containers uses podman)
+    preservation.preserveAt."/persistent".directories = [
+      {
+        directory = "/var/lib/containers";
+        user = "root";
+        group = "root";
+        mode = "0700";
+      }
+    ];
+
     vpnNamespaces.mullvad = {
       allowedEgress = [ "192.168.15.5" ];
 

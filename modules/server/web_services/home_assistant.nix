@@ -195,6 +195,13 @@
         group = "hass";
         mode = "0755";
       }
+      # bluez store (paired devices); enabled above via hardware.bluetooth
+      {
+        directory = "/var/lib/bluetooth";
+        user = "root";
+        group = "root";
+        mode = "0700";
+      }
     ];
   };
 }

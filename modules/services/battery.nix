@@ -3,6 +3,15 @@
     services.upower = {
       enable = true;
     };
+
+    preservation.preserveAt."/persistent".directories = [
+      {
+        directory = "/var/lib/upower";
+        user = "root";
+        group = "root";
+        mode = "0755";
+      }
+    ];
   };
 
   flake.modules.homeManager.battery-hyprland-notifications = { pkgs, config, ... }:
