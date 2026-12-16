@@ -2,7 +2,12 @@
   flake.modules.nixos.server = { pkgs, pkgs-unstable, ... }: 
     let 
       # Local build from plugins branch
-      plugin_branch = pkgs-unstable.lidarr.overrideAttrs (old: {
+      plugin_branch = pkgs-unstable.lidarr.overrideAttrs (old:
+        let
+          newDeps = map pkgs-unstable.dotnetCorePackages.fetchNupkg
+            (builtins.fromJSON (builtins.readFile ./lidarr-plugins-deps.json));
+          oldDeps = old.passthru.nugetDeps;
+        in {
         version = "plugins"; # usually harmless to omit
 
         src = pkgs.fetchFromGitHub {
@@ -11,6 +16,20 @@
           rev = "e42a7ca4fd633e021d69da7daa0368b870b0282e";
           hash = "sha256-vjLoMU7Ow9rFFcZjCUvqoKZnrmg3TeB8Cqh1nSF8shM=";
         };
+
+        buildInputs = pkgs-unstable.lib.filter (x: !(builtins.elem x oldDeps)) old.buildInputs
+          ++ newDeps;
+        passthru = old.passthru // { nugetDeps = newDeps; };
+        doCheck = false;
+
+        # .NET SDK 8.0.426+ creates a named Mutex ("NuGet-Migrations") on
+        # first run, which fails in Nix builds. Pre-create the migration
+        # marker so NuGet skips the mutex entirely.
+        preConfigure = ''
+          export XDG_DATA_HOME="$TMPDIR/xdg-data"
+          mkdir -p "$XDG_DATA_HOME/NuGet/Migrations"
+          touch "$XDG_DATA_HOME/NuGet/Migrations/1"
+        '';
       });
       # https://github.com/blampe/hearring-aid/blob/main/docs/self-hosted-mirror-setup.md#101-configure-tubifarry-plugin-in-lidarr
 

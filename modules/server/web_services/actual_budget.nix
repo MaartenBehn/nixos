@@ -70,6 +70,7 @@
           '';
         };
 
+        /*
         on_demand = {
           startUnits = [ "actual-budget.service" ];
           stopUnits = [ "actual-budget.service" ];
@@ -83,6 +84,7 @@
               | ${pkgs.gnugrep}/bin/grep -q '"UP"'
             '';
         };
+        */
       };
 
     preservation.preserveAt."/persistent".directories = [

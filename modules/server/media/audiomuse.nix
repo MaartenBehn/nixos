@@ -18,7 +18,7 @@
   };
 
   flake.modules.nixos.server = { pkgs, config, ... }: let
-    audiomuse-pkgs = import inputs.nixpkgs-unstable {
+    audiomuse-pkgs = import inputs.nixpkgs {
           system = config.my.system_type;
           overlays = [ inputs.audiomuse.overlays.cpu ];
           config.allowUnsupportedSystem = true;

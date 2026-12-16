@@ -1,34 +1,4 @@
 {
-  my.secrets.asus."asus_stroby_ssh_private_key" = {
-    bitwarden = { name = "Asus"; field = "private_key"; };
-    path = "/home/<username>/.ssh/id_ed25519";
-    owner = "<username>";
-  };
-
-  my.secrets.asus."asus_stroby_ssh_key_public_key" = {
-    bitwarden = { name = "Asus"; field = "public_key"; };
-    path = "/home/<username>/.ssh/id_ed25519.pub";
-    owner = "<username>";
-  };
-
-  my.secrets.asus."pigman_stroby_hashed_password" = {
-    bitwarden = { name = "Pigman Login"; field = "hashed_password"; };
-    owner = "<username>";
-    neededForUsers = true;
-  };
-
-  my.secrets.asus."pigman_root_hashed_password" = {
-    bitwarden = { name = "Pigman Login"; field = "hashed_password"; };
-    owner = "root";
-    neededForUsers = true;
-  };
-
-  flake.modules.nixos.core = { config, ... }: {
-    users.users.${config.my.username}.openssh.authorizedKeys.keys = [
-      "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMD0MCmI+FG2AjVjkWSY87OKM3NCdP9vBzobhAd8i8b stroby@nixos"
-    ];
-  };
-
   flake.modules.nixos.asus = { modulesPath, inputs, lib, config, ... }: {
     
     imports =
@@ -43,11 +13,6 @@
 
     fileSystems."/nix".neededForBoot = true;
     fileSystems."/persistent".neededForBoot = true;
-
-    users.users.${config.my.username}.hashedPasswordFile =
-      config.sops.secrets.pigman_stroby_hashed_password.path;
-    users.users.root.hashedPasswordFile =
-      config.sops.secrets.pigman_root_hashed_password.path;
 
     fileSystems."/mnt/Data" = {
         device = "/dev/disk/by-uuid/3d984e59-b783-45f6-b58c-ab2d6a03126d";
@@ -134,6 +99,8 @@
           group = "root";
           mode = "0700";
         }
+
+        #"/etc/ssh"
       ];
     };
 

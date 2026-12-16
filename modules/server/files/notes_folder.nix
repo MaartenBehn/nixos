@@ -12,5 +12,14 @@
       accessAcl = true;
       recursive = true;
     };
+
+    preservation.preserveAt."/persistent".directories = [
+      {
+        directory = "/notes";
+        user = "syncthing";
+        group = "notes";
+        mode = "2750";
+      }
+    ];
   };
 }

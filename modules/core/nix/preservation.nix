@@ -17,7 +17,6 @@
           }
           "/var/lib/systemd"
           "/var/lib/sops-nix"
-          "/etc/ssh"
           {
             directory = "/tmp/large";
             user = "root";

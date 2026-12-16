@@ -79,7 +79,7 @@ in {
             let dir = builtins.dirOf (resolvePath value.path); in {
               ${dir}.d = {
                 user = resolveOwner value.owner;
-                mode = "0700";
+                mode = if lib.hasPrefix "/etc/" dir then "0755" else "0700";
               };
             })
           (lib.filterAttrs

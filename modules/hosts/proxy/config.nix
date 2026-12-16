@@ -1,4 +1,6 @@
 { inputs, ... }: {
+
+
   flake.modules.nixos.proxy = { modulesPath, lib, config, pkgs, ... }: {
     imports = [
       (modulesPath + "/profiles/qemu-guest.nix")
@@ -22,7 +24,7 @@
         "/" = {
           fsType = "tmpfs";
           mountOptions = [
-            "size=1G"
+            "size=2G"
             "mode=755"
           ];
         };

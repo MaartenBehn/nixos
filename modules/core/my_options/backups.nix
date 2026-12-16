@@ -152,6 +152,8 @@
       src = sources.${source};
     in lib.optional (repo != null) {
       entry = name;
+      inherit source;
+      externalPath = repo.externalPath;
       jobName = if repo.jobName != null then repo.jobName else "${source}_${name}";
       repo = src.url + repo.externalPath;
       startAt = lib.findFirst (x: x != null) src.startAt [ repo.startAt e.startAt ];
