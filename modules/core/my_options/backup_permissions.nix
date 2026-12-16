@@ -13,8 +13,8 @@
       description = "Make ${name} data readable for borg backups";
       path = [ pkgs.coreutils ];
       serviceConfig.Type = "oneshot";
-      after = e.permissions.after;
-      requires = e.permissions.after;
+      after = lib.unique (e.jobAfter ++ e.jobRequires);
+      requires = e.jobRequires;
       script = ''
         for p in ${lib.escapeShellArgs e.paths}; do
           if [ -e "$p" ]; then

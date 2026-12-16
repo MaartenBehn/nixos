@@ -240,7 +240,7 @@
           set -g ext $wargs[7]
         end
 
-        set -g workdir /tmp
+        set -g workdir /tmp/large
         if set -q MEDIA_WORKDIR_B64; and test -n "$MEDIA_WORKDIR_B64"
           set -l wd (printf '%s' "$MEDIA_WORKDIR_B64" | base64 -d)
           if test -n "$wd"
@@ -1012,7 +1012,7 @@
         set -l preset $argv[6]
         set -l cpu_only $argv[7]
         set -g SLOT_OUT $argv[8]
-        set -l remote_workdir "/tmp"
+        set -l remote_workdir "/tmp/large"
         if set -q argv[9]; and test -n "$argv[9]"
           set remote_workdir $argv[9]
         end
@@ -1083,7 +1083,7 @@
           set -l joined (string join $TAB $worker_args)
           set -l args_b64 (printf '%s' "$joined" | base64 -w0)
           set -l workdir_b64 (printf '%s' "$remote_workdir" | base64 -w0)
-          set -l fmt "sf=\$(mktemp /tmp/media-worker.XXXXXX.sh) && echo '%s' | base64 -d > \"\$sf\" && export MEDIA_ARGS_B64='%s' && export MEDIA_WORKDIR_B64='%s' && if command -v fish >/dev/null 2>&1; then exec fish \"\$sf\" \"\$sf\"; fi; command -v nix >/dev/null 2>&1 || { echo 'error: fish and nix missing on remote builder' >&2; exit 1; }; exec nix --extra-experimental-features 'nix-command flakes' shell nixpkgs#fish -c fish \"\$sf\" \"\$sf\""
+          set -l fmt "sf=\$(mktemp /tmp/large/media-worker.XXXXXX.sh) && echo '%s' | base64 -d > \"\$sf\" && export MEDIA_ARGS_B64='%s' && export MEDIA_WORKDIR_B64='%s' && if command -v fish >/dev/null 2>&1; then exec fish \"\$sf\" \"\$sf\"; fi; command -v nix >/dev/null 2>&1 || { echo 'error: fish and nix missing on remote builder' >&2; exit 1; }; exec nix --extra-experimental-features 'nix-command flakes' shell nixpkgs#fish -c fish \"\$sf\" \"\$sf\""
           set -l remote_cmd (printf $fmt "$WORKER_B64" "$args_b64" "$workdir_b64")
 
           acquire_transfer_lock "$target" "$slot"; or break
@@ -1191,7 +1191,7 @@
           set -l key ""
           set -l n_jobs 1
           set -l feats ""
-          set -l remote_workdir "/tmp"
+          set -l remote_workdir "/tmp/large"
           if set -q bf[1]
             set target $bf[1]
           end
@@ -1384,7 +1384,7 @@
 
         validate_inputs "$crf" "$cq" "$preset" "$max_slots" (count $paths)
 
-        set -gx ACTIVE_RUN_DIR (mktemp -d /tmp/media-run.XXXXXX)
+        set -gx ACTIVE_RUN_DIR (mktemp -d /tmp/large/media-run.XXXXXX)
         or die "Failed to create run directory"
         set -gx QUEUE_FILE "$ACTIVE_RUN_DIR/queue"
         set -gx LOCK_FILE "$ACTIVE_RUN_DIR/lock"
@@ -1401,7 +1401,7 @@
             set -g EVENTS_FIFO "$ACTIVE_RUN_DIR/events"
             mkfifo "$EVENTS_FIFO"
             or die "Failed to create events FIFO"
-            set -g UI_LOG "/tmp/media-build-"(date +%Y%m%d-%H%M%S)".log"
+            set -g UI_LOG "/tmp/large/media-build-"(date +%Y%m%d-%H%M%S)".log"
             media-build-ui --fifo "$EVENTS_FIFO" --log "$UI_LOG" &
             set -g UI_PID $last_pid
             trap "" PIPE

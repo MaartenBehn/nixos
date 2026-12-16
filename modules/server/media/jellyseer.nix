@@ -8,7 +8,7 @@
     systemd.targets.seerr.wantedBy = lib.mkForce [ ];
     
     my.web_services."seerr" = {
-      domains = "local";
+      domains = "public";
       root = {
         proxyPass = "http://127.0.0.1:5055/"; 
       };

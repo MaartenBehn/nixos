@@ -138,11 +138,6 @@
             description = "Additive chmod applied recursively (directories get +x, files only if already executable).";
           };
 
-          after = mkOption {
-            type = types.listOf types.str;
-            default = [ ];
-            description = "Units that must finish before the permission fix (e.g. a dump service).";
-          };
         };
       };
     };

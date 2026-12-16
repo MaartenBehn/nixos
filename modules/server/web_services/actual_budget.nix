@@ -55,11 +55,23 @@
           proxyWebsockets = true;
 
           extraConfig = ''
-          proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+          proxy_hide_header Cross-Origin-Embedder-Policy;
+          proxy_hide_header Cross-Origin-Opener-Policy;
+
+          # Explicitly set mandatory security headers
+          add_header Cross-Origin-Embedder-Policy "require-corp" always;
+          add_header Cross-Origin-Opener-Policy "same-origin" always;
+          add_header Origin-Agent-Cluster "?1" always;
+
           proxy_set_header Host $host;
+          proxy_set_header X-Real-IP $remote_addr;
+
+          proxy_read_timeout 3600s;
+          proxy_send_timeout 3600s;
           '';
         };
 
+        /*
         locations."/sync" = {
           proxyPass = "http://127.0.0.1:5006/";
           extraConfig = ''
@@ -70,7 +82,16 @@
           '';
         };
 
-        /*
+        locations."/poll-auth" = {
+          proxyPass = "http://127.0.0.1:5006/";
+          extraConfig = ''
+            proxy_read_timeout 3600s;
+            proxy_send_timeout 3600s;
+            proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+            proxy_set_header Host $host;
+          '';
+        };
+
         on_demand = {
           startUnits = [ "actual-budget.service" ];
           stopUnits = [ "actual-budget.service" ];

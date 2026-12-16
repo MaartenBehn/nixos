@@ -57,7 +57,16 @@
     };
   };
 
-  flake.modules.nixos.server = { pkgs, config, lib, ... }: {
+  flake.modules.nixos.server = { pkgs, config, lib, ... }: let
+    # Exit 1 skips the backup when one completed within the last 6 hours.
+    gitlabBackupStale = pkgs.writeShellScript "gitlab-backup-stale" ''
+      dir=${lib.escapeShellArg "${config.services.gitlab.statePath}/backup"}
+      if [ -d "$dir" ] && [ -n "$(${pkgs.findutils}/bin/find "$dir" -maxdepth 1 -type f -name '*_gitlab_backup.tar' -mmin -360 -print -quit)" ]; then
+        exit 1
+      fi
+      exit 0
+    '';
+  in {
   
     services.maddy = {
       ensureAccounts = [
@@ -159,14 +168,6 @@
       "d ${config.services.gitlab.statePath}/backup 0750 gitlab gitlab - -"
     ];
 
-    systemd.timers.gitlab-backup = {
-      wantedBy = [ "timers.target" ];
-      timerConfig = {
-        OnCalendar = "*-*-* 05:20:00";
-        Persistent = true;
-      };
-    };
-
     users.users.gitlab.extraGroups = [ "on-demand" ];
 
     systemd.services.gitlab-backup = {
@@ -179,6 +180,7 @@
         http://localhost/-/readiness >/dev/null
         '';
       serviceConfig = {
+        ExecCondition = gitlabBackupStale;
         UMask = lib.mkForce "0027";
         Restart = "on-failure";
         RestartSec = "10s";
@@ -189,7 +191,8 @@
       paths = [ "${config.services.gitlab.statePath}/backup" ];
       group = "gitlab";
       exclude = [ "**/*.tmp" ];
-      permissions.after = [ "gitlab-backup.service" ];
+      jobAfter = [ "gitlab-backup.service" ];
+      jobRequires = [ "gitlab-backup.service" ];
       repos = {
         fritz_behns = {
           externalPath = "/volume1/BackUp/asus_server/gitlab";
@@ -206,7 +209,7 @@
         directory = "/var/gitlab/state";
         user = "gitlab";
         group = "gitlab";
-        mode = "0700";
+        mode = "0750";
       }
       {
         directory = "/var/lib/redis-gitlab";

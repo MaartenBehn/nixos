@@ -17,7 +17,7 @@
         passCommand = mkDefault "cat ${config.my.secrets."borg_server_passphrase".path}";
       };
       environment = {
-        BORG_RSH = mkDefault "ssh -i ${config.users.users.borg.home}/.ssh/id_ed25519 -o StrictHostKeyChecking=no";
+        BORG_RSH = mkDefault "ssh -i ${config.users.users.borg.home}/.ssh/id_ed25519 -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null";
         BORG_RELOCATED_REPO_ACCESS_IS_OK = mkDefault "yes";
         BORG_UNKNOWN_UNENCRYPTED_REPO_ACCESS_IS_OK = mkDefault "yes";
       };
