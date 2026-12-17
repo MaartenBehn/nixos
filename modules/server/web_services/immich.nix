@@ -4,6 +4,11 @@
       bitwarden = { name = "Immich"; field = "mail_password"; };
       owner = "maddy"; 
     };
+
+    immich_oidc_client_secret = {
+      bitwarden = { name = "Immich"; field = "oidc_client_secret"; };
+      owner = "root";
+    };
   };
  
 
@@ -31,6 +36,31 @@
     services.immich = {
       enable = true;
       port = 2283;
+
+      settings = {
+        server.externalDomain = "https://immich.${config.my.domains.public}";
+
+        oauth = {
+          enabled = true;
+          issuerUrl = "https://auth.${config.my.domains.public}";
+          clientId = "immich";
+          clientSecret._secret = config.my.secrets.immich_oidc_client_secret.path;
+          scope = "openid email profile";
+          signingAlgorithm = "RS256";
+          profileSigningAlgorithm = "RS256";
+          storageLabelClaim = "preferred_username";
+          roleClaim = "immich_role";
+          storageQuotaClaim = "immich_quota";
+          defaultStorageQuota = null;
+          buttonText = "Sign in with Authelia";
+          autoRegister = true;
+          autoLaunch = true;
+          tokenEndpointAuthMethod = "client_secret_post";
+          timeout = 30000;
+        };
+
+        passwordLogin.enabled = false;
+      };
     };
 
     # immich actually runs in immich-server, not the "immich" wrapper unit.

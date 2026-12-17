@@ -112,8 +112,28 @@
               description = ''
                 When set, "/" is proxied through an on-demand wake socket
                 instead of root.proxyPass, and a self-reloading page is served
-                while the service starts. All other root settings (extraConfig,
+                while the service starts.                 All other root settings (extraConfig,
                 proxyWebsockets, ...) are kept.
+              '';
+            };
+
+            auth = lib.mkOption {
+              type = lib.types.enum [ "none" "authelia" ];
+              default = "none";
+              description = ''
+                "authelia" puts the vhost behind Authelia forward-auth.
+                Every location inherits the check unless overridden via authBypass.
+              '';
+            };
+
+            authBypass = lib.mkOption {
+              type = lib.types.attrsOf lib.types.attrs;
+              default = { };
+              description = ''
+                Locations that bypass Authelia authentication. Keys use the same
+                naming as locations. If a location with the same name already
+                exists it is extended, otherwise the entry must be a complete
+                location definition (e.g. with proxyPass).
               '';
             };
           };
@@ -218,11 +238,51 @@
         };
       };
 
+      authPortal = "https://auth.${config.my.domains.public}";
+
+      authBypassLocation = base: extra: base // extra // {
+        extraConfig = "auth_request off;\n" + (extra.extraConfig or base.extraConfig or "");
+      };
+
+      authzLocation = {
+        "/internal/authelia/authz" = {
+          proxyPass = "http://127.0.0.1:9091/api/authz/auth-request";
+          extraConfig = ''
+            internal;
+            auth_request off;
+            proxy_pass_request_body off;
+            proxy_method GET;
+            proxy_set_header Content-Length "";
+            proxy_set_header X-Original-URL $scheme://$http_host$request_uri;
+            proxy_set_header X-Original-Method $request_method;
+            proxy_set_header X-Forwarded-URI $request_uri;
+          '';
+        };
+      };
+
+      authServerConfig = ''
+        auth_request /internal/authelia/authz;
+        auth_request_set $auth_user $upstream_http_remote_user;
+        auth_request_set $auth_groups $upstream_http_remote_groups;
+        auth_request_set $auth_email $upstream_http_remote_email;
+        error_page 401 =302 ${authPortal}/?rd=$scheme://$http_host$request_uri;
+      '';
+
       make_vhost = sub_domain: domain:
         let svc = get_webservice sub_domain;
           local = is_domain_local domain;
           on_demand = svc.on_demand != null;
           show_page = on_demand && svc.on_demand.showLoadingPage;
+          auth_enabled = svc.auth == "authelia";
+          base_locations =
+            lib.optionalAttrs show_page (on_demand_fallback sub_domain svc)
+            // {
+              "/" = if on_demand && !(served_directly svc.root) then (svc.root // on_demand_root sub_domain svc) else svc.root;
+            }
+            // (if on_demand then on_demand_proxied_locations sub_domain svc else svc.locations);
+          bypass_locations = lib.mapAttrs
+            (name: extra: authBypassLocation (base_locations.${name} or { }) extra)
+            svc.authBypass;
         in {
           name = "${sub_domain}.${domain}";
           value = {
@@ -231,12 +291,12 @@
 
             listenAddresses = [ "10.1.0.2" "10.2.0.1" "[fd00:11::2]" "[fd00:12::1]" ] ++ (if !local then [ "0.0.0.0" "[::]" ] else []);
 
+            extraConfig = lib.optionalString auth_enabled authServerConfig;
+
             locations =
-              lib.optionalAttrs show_page (on_demand_fallback sub_domain svc)
-              // {
-                "/" = if on_demand && !(served_directly svc.root) then (svc.root // on_demand_root sub_domain svc) else svc.root;
-              }
-              // (if on_demand then on_demand_proxied_locations sub_domain svc else svc.locations);
+              base_locations
+              // lib.optionalAttrs auth_enabled authzLocation
+              // bypass_locations;
           };
         };
     in {
@@ -252,7 +312,14 @@
           assertion = false;
           message = "my.web_services.${name}: all proxyPass values must be identical, got: ${lib.concatStringsSep ", " unique}";
         }
-      ) (lib.filterAttrs (_: svc: svc.on_demand != null) config.my.web_services));
+      ) (lib.filterAttrs (_: svc: svc.on_demand != null) config.my.web_services))
+      ++ lib.optional (
+        config.my.domains.public == null
+        && lib.any (svc: svc.auth == "authelia") (lib.attrValues config.my.web_services)
+      ) {
+        assertion = false;
+        message = "my.web_services.*.auth = \"authelia\" requires my.domains.public to be set for the Authelia portal.";
+      };
 
       services.nginx.virtualHosts = builtins.listToAttrs (
         lib.lists.flatten (
