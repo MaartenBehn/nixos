@@ -34,6 +34,20 @@
       root = {
         proxyPass = "http://127.0.0.1:8096/";
         proxyWebsockets = true;
+        extraConfig = ''
+          # Large movie downloads can stall for long periods on an unstable
+          # uplink. NixOS's recommended proxy settings default these to 60s,
+          # which aborts resumable downloads mid-transfer. Raise them to 1h.
+          proxy_connect_timeout 30s;
+          proxy_read_timeout 3600s;
+          proxy_send_timeout 3600s;
+          send_timeout 3600s;
+
+          # Do not buffer/download responses to /var/cache/nginx (which lives
+          # on the 4G tmpfs root here). Streaming directly lets clients seek
+          # and resume via HTTP Range without filling tmpfs.
+          proxy_buffering off;
+        '';
       };
     };
 

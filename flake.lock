@@ -378,11 +378,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796860820,
-        "narHash": "sha256-cOpiYbKudkYLrBdM2XfjHnzLA5r2wn88WKTmtNgPyvU=",
+        "lastModified": 1797473676,
+        "narHash": "sha256-ygKSM4VEh3Eo1+HFIkjXV/6R+sM2ShyQrxh2GIjEiFA=",
         "owner": "CodeWithCJ",
         "repo": "SparkyFitness",
-        "rev": "8225c097492c298357b01833c2d6d89078aa9bee",
+        "rev": "dcc0650976627b9a6ce1f7994067f908bedb27db",
         "type": "github"
       },
       "original": {

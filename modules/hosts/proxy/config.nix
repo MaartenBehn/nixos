@@ -85,6 +85,21 @@
     networking.usePredictableInterfaceNames = false;
     networking.useDHCP = lib.mkDefault true;
 
+    # Hetzner does not expose ipv6 over DHCP
+    networking.interfaces.eth0.ipv6.addresses = [
+      {
+        address = "2a01:4f8:1c1b:59c7::1";
+        prefixLength = 64;
+      }
+    ];
+    networking.interfaces.eth0.ipv6.routes = [
+      {
+        address = "::";
+        prefixLength = 0;
+        via = "fe80::1";
+      }
+    ];
+
     services.openssh = {
       enable = true;
       settings = {

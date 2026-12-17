@@ -8,7 +8,7 @@
 
     boot.initrd.availableKernelModules = [ "nvme" "xhci_pci" "ahci" "usb_storage" "sd_mod" "rtsx_usb_sdmmc" ];
     boot.initrd.kernelModules = [ ];
-    boot.kernelModules = [ "kvm-amd" ];
+    boot.kernelModules = [ "kvm-amd" "tcp_bbr" ];
     boot.extraModulePackages = [ ];
 
     fileSystems."/nix".neededForBoot = true;
@@ -105,6 +105,13 @@
     };
 
     networking.useDHCP = lib.mkDefault true;
+
+    # BBR + fq improves throughput and resilience on the lossy WiFi/home uplink
+    # that carries public traffic (Jellyfin downloads included) via WireGuard.
+    boot.kernel.sysctl = {
+      "net.core.default_qdisc" = "fq";
+      "net.ipv4.tcp_congestion_control" = "bbr";
+    };
 
     nixpkgs.hostPlatform = lib.mkDefault "x86_64-linux";
     hardware.cpu.amd.updateMicrocode = lib.mkDefault config.hardware.enableRedistributableFirmware;
