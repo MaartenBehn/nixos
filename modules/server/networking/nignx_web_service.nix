@@ -268,6 +268,16 @@
         error_page 401 =302 ${authPortal}/?rd=$scheme://$http_host$request_uri;
       '';
 
+      authHeaders = ''
+        proxy_set_header Remote-User $auth_user;
+        proxy_set_header Remote-Email $auth_email;
+        proxy_set_header Remote-Groups $auth_groups;
+      '';
+
+      add_auth_headers = location: location // {
+        extraConfig = (location.extraConfig or "") + "\n" + authHeaders;
+      };
+
       make_vhost = sub_domain: domain:
         let svc = get_webservice sub_domain;
           local = is_domain_local domain;
@@ -283,6 +293,8 @@
           bypass_locations = lib.mapAttrs
             (name: extra: authBypassLocation (base_locations.${name} or { }) extra)
             svc.authBypass;
+          authed_base_locations =
+            if auth_enabled then lib.mapAttrs (_: add_auth_headers) base_locations else base_locations;
         in {
           name = "${sub_domain}.${domain}";
           value = {
@@ -294,7 +306,7 @@
             extraConfig = lib.optionalString auth_enabled authServerConfig;
 
             locations =
-              base_locations
+              authed_base_locations
               // lib.optionalAttrs auth_enabled authzLocation
               // bypass_locations;
           };

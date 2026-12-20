@@ -40,18 +40,12 @@
       bitwarden = { name = "Authelia"; field = "password"; };
       owner = "root";
     };
-
-    "authelia_oidc_immich_client_secret_hash" = {
-      bitwarden = { name = "Authelia"; field = "oidc_immich_client_secret_hash"; };
-      owner = "root";
-    };
   };
 
   flake.modules.nixos.server = { config, lib, pkgs, ... }: {
     sops.templates."authelia.env" = {
       content = ''
         AUTHELIA_NOTIFIER_SMTP_PASSWORD=${config.sops.placeholder.authelia_smtp_password}
-        OIDC_IMMICH_CLIENT_SECRET_HASH=${config.sops.placeholder.authelia_oidc_immich_client_secret_hash}
         LLDAP_BIND_PASSWORD=${config.sops.placeholder.lldap_authelia_bind_password}
       '';
       owner = "root";
@@ -167,41 +161,6 @@
           };
         };
 
-        identity_providers.oidc = {
-          authorization_policies.immich = {
-            default_policy = "deny";
-            rules = [
-              {
-                policy = "one_factor";
-                subject = "group:immich";
-              }
-            ];
-          };
-
-          clients = [
-            {
-              client_id = "immich";
-              client_name = "Immich";
-              client_secret = "{{ env \"OIDC_IMMICH_CLIENT_SECRET_HASH\" }}";
-              public = false;
-              consent_mode = "implicit";
-              require_pkce = true;
-              pkce_challenge_method = "S256";
-              redirect_uris = [
-                "https://immich.${config.my.domains.public}/auth/login"
-                "https://immich.${config.my.domains.public}/user-settings"
-                "app.immich:///oauth-callback"
-              ];
-              scopes = [ "openid" "profile" "email" ];
-              response_types = [ "code" ];
-              grant_types = [ "authorization_code" ];
-              authorization_policy = "immich";
-              id_token_signed_response_alg = "RS256";
-              userinfo_signed_response_alg = "RS256";
-              token_endpoint_auth_method = "client_secret_post";
-            }
-          ];
-        };
       };
     };
 
@@ -220,7 +179,7 @@
       after = [ "redis-authelia.service" "maddy.service" "lldap.service" "authelia-oidc-key.service" ];
       wants = [ "redis-authelia.service" "maddy.service" ];
       requires = [ "lldap.service" "authelia-oidc-key.service" ];
-      serviceConfig.EnvironmentFile = config.sops.templates."authelia.env".path;
+      serviceConfig.EnvironmentFile = [ config.sops.templates."authelia.env".path ];
     };
 
     my.web_services."auth" = {

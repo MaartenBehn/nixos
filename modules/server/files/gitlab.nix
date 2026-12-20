@@ -55,6 +55,16 @@
       bitwarden = { name = "Vaultwarden"; field = "mail_password"; };
       owner = "maddy"; 
     };
+
+    gitlab_oidc_client_secret = {
+      bitwarden = { name = "Gitlab"; field = "oidc_client_secret"; };
+      owner = "gitlab";
+    };
+
+    authelia_oidc_gitlab_client_secret_hash = {
+      bitwarden = { name = "Gitlab"; field = "oidc_client_secret_hash"; };
+      owner = "root";
+    };
   };
 
   flake.modules.nixos.server = { pkgs, config, lib, ... }: let
@@ -67,7 +77,49 @@
       exit 0
     '';
   in {
-  
+    sops.templates."authelia_gitlab.env" = {
+      content = ''
+        OIDC_GITLAB_CLIENT_SECRET_HASH=${config.sops.placeholder.authelia_oidc_gitlab_client_secret_hash}
+      '';
+      owner = "root";
+      mode = "0400";
+    };
+
+    systemd.services.authelia-main.serviceConfig.EnvironmentFile = [
+      config.sops.templates."authelia_gitlab.env".path
+    ];
+
+    services.authelia.instances.main.settings.identity_providers.oidc = {
+      authorization_policies.gitlab = {
+        default_policy = "deny";
+        rules = [
+          {
+            policy = "one_factor";
+            subject = "group:admin";
+          }
+        ];
+      };
+
+      clients = [
+        {
+          client_id = "gitlab";
+          client_name = "GitLab";
+          client_secret = "{{ env \"OIDC_GITLAB_CLIENT_SECRET_HASH\" }}";
+          public = false;
+          consent_mode = "implicit";
+          redirect_uris = [
+            "https://git.${config.my.domains.public}/users/auth/openid_connect/callback"
+          ];
+          scopes = [ "openid" "profile" "email" ];
+          response_types = [ "code" ];
+          grant_types = [ "authorization_code" ];
+          authorization_policy = "gitlab";
+          id_token_signed_response_alg = "RS256";
+          token_endpoint_auth_method = "client_secret_basic";
+        }
+      ];
+    };
+
     services.maddy = {
       ensureAccounts = [
         "git@${config.services.maddy.primaryDomain}"
@@ -107,6 +159,35 @@
 
       initialRootEmail = "admin@${config.services.maddy.primaryDomain}";
       initialRootPasswordFile = config.my.secrets.gitlab_root_password.path;
+
+      extraConfig = {
+        omniauth = {
+          enabled = true;
+          auto_sign_in_with_provider = "openid_connect";
+          allow_single_sign_on = [ "openid_connect" ];
+          block_auto_created_users = false;
+          providers = [
+            {
+              name = "openid_connect";
+              label = "Authelia";
+              args = {
+                name = "openid_connect";
+                scope = [ "openid" "profile" "email" ];
+                response_type = "code";
+                issuer = "https://auth.${config.my.domains.public}";
+                discovery = true;
+                client_auth_method = "basic";
+                uid_field = "preferred_username";
+                client_options = {
+                  identifier = "gitlab";
+                  secret = { _secret = config.my.secrets.gitlab_oidc_client_secret.path; };
+                  redirect_uri = "https://git.${config.my.domains.public}/users/auth/openid_connect/callback";
+                };
+              };
+            }
+          ];
+        };
+      };
 
       puma = {
         workers = 0;     # 0 disables clustered workers (saves hundreds of MB; fine for low traffic)

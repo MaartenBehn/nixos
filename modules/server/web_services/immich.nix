@@ -9,10 +9,63 @@
       bitwarden = { name = "Immich"; field = "oidc_client_secret"; };
       owner = "root";
     };
+
+    authelia_oidc_immich_client_secret_hash = {
+      bitwarden = { name = "Immich"; field = "oidc_client_secret_hash"; };
+      owner = "root";
+    };
   };
  
 
   flake.modules.nixos.server = { config, lib, pkgs, ... }: {
+    sops.templates."authelia_immich.env" = {
+      content = ''
+        OIDC_IMMICH_CLIENT_SECRET_HASH=${config.sops.placeholder.authelia_oidc_immich_client_secret_hash}
+      '';
+      owner = "root";
+      mode = "0400";
+    };
+
+    systemd.services.authelia-main.serviceConfig.EnvironmentFile = [
+      config.sops.templates."authelia_immich.env".path
+    ];
+
+    services.authelia.instances.main.settings.identity_providers.oidc = {
+      authorization_policies.immich = {
+        default_policy = "deny";
+        rules = [
+          {
+            policy = "one_factor";
+            subject = "group:immich";
+          }
+        ];
+      };
+
+      clients = [
+        {
+          client_id = "immich";
+          client_name = "Immich";
+          client_secret = "{{ env \"OIDC_IMMICH_CLIENT_SECRET_HASH\" }}";
+          public = false;
+          consent_mode = "implicit";
+          require_pkce = true;
+          pkce_challenge_method = "S256";
+          redirect_uris = [
+            "https://immich.${config.my.domains.public}/auth/login"
+            "https://immich.${config.my.domains.public}/user-settings"
+            "app.immich:///oauth-callback"
+          ];
+          scopes = [ "openid" "profile" "email" ];
+          response_types = [ "code" ];
+          grant_types = [ "authorization_code" ];
+          authorization_policy = "immich";
+          id_token_signed_response_alg = "RS256";
+          userinfo_signed_response_alg = "RS256";
+          token_endpoint_auth_method = "client_secret_post";
+        }
+      ];
+    };
+
     services.maddy = {
       ensureAccounts = [
         "immich@${config.services.maddy.primaryDomain}"

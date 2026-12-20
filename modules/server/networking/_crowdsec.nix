@@ -1,5 +1,5 @@
 {
-  flake.modules.nixos.off = { config, lib, pkgs, ... }: { 
+  flake.modules.nixos.server = { config, lib, pkgs, ... }: { 
 
     services.crowdsec = {
       enable = true;
