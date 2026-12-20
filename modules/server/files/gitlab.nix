@@ -60,11 +60,6 @@
       bitwarden = { name = "Gitlab"; field = "oidc_client_secret"; };
       owner = "gitlab";
     };
-
-    authelia_oidc_gitlab_client_secret_hash = {
-      bitwarden = { name = "Gitlab"; field = "oidc_client_secret_hash"; };
-      owner = "root";
-    };
   };
 
   flake.modules.nixos.server = { pkgs, config, lib, ... }: let
@@ -77,17 +72,8 @@
       exit 0
     '';
   in {
-    sops.templates."authelia_gitlab.env" = {
-      content = ''
-        OIDC_GITLAB_CLIENT_SECRET_HASH=${config.sops.placeholder.authelia_oidc_gitlab_client_secret_hash}
-      '';
-      owner = "root";
-      mode = "0400";
-    };
-
-    systemd.services.authelia-main.serviceConfig.EnvironmentFile = [
-      config.sops.templates."authelia_gitlab.env".path
-    ];
+    my.authelia.oidcClientHashes.gitlab =
+      config.my.secrets.gitlab_oidc_client_secret.path;
 
     services.authelia.instances.main.settings.identity_providers.oidc = {
       authorization_policies.gitlab = {

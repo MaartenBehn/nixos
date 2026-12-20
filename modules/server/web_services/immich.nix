@@ -9,26 +9,12 @@
       bitwarden = { name = "Immich"; field = "oidc_client_secret"; };
       owner = "root";
     };
-
-    authelia_oidc_immich_client_secret_hash = {
-      bitwarden = { name = "Immich"; field = "oidc_client_secret_hash"; };
-      owner = "root";
-    };
   };
  
 
   flake.modules.nixos.server = { config, lib, pkgs, ... }: {
-    sops.templates."authelia_immich.env" = {
-      content = ''
-        OIDC_IMMICH_CLIENT_SECRET_HASH=${config.sops.placeholder.authelia_oidc_immich_client_secret_hash}
-      '';
-      owner = "root";
-      mode = "0400";
-    };
-
-    systemd.services.authelia-main.serviceConfig.EnvironmentFile = [
-      config.sops.templates."authelia_immich.env".path
-    ];
+    my.authelia.oidcClientHashes.immich =
+      config.my.secrets.immich_oidc_client_secret.path;
 
     services.authelia.instances.main.settings.identity_providers.oidc = {
       authorization_policies.immich = {
@@ -105,7 +91,7 @@
           roleClaim = "immich_role";
           storageQuotaClaim = "immich_quota";
           defaultStorageQuota = null;
-          buttonText = "Sign in with Authelia";
+          buttonText = "Single Sign On";
           autoRegister = true;
           autoLaunch = true;
           tokenEndpointAuthMethod = "client_secret_post";

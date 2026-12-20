@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="utf-8"?>
+<BrandingOptions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <LoginDisclaimer>&lt;div class="sso-only-login"&gt;&lt;h1&gt;Jellyfin&lt;/h1&gt;&lt;p&gt;Sign in with your stroby.org account&lt;/p&gt;&lt;form action="/sso/OID/start/authelia"&gt;&lt;button class="raised block emby-button button-submit"&gt;Sign in with Authelia&lt;/button&gt;&lt;/form&gt;&lt;/div&gt;</LoginDisclaimer>
+  <CustomCss>@import url("https://cdn.jsdelivr.net/gh/lscambo13/ElegantFin@main/Theme/ElegantFin-jellyfin-theme-build-latest-minified.css");
+
+
+:root {
+    /* Gradient points - Deep charcoal base */
+    --darkerGradientPoint: hsla(220, 10%, 12%, 1);
+    --darkerGradientPointAlpha: hsla(220, 10%, 12%, 0.85);
+
+    --lighterGradientPoint: hsla(220, 10%, 16%, 1);
+    --lighterGradientPointAlpha: hsla(220, 10%, 16%, 0.85);
+
+    /* Header / drawer - Slightly lighter for depth */
+    --headerColor: hsla(220, 10%, 18%, 0.8);
+    --drawerColor: hsla(220, 10%, 15%, 0.9);
+
+    --headerColorGradient: 
+        linear-gradient(
+            180deg, 
+            hsla(220, 10%, 15%, 0.95) 30%, 
+            55%, 
+            transparent 90%
+        );
+
+    /* Borders - Low contrast subtle lines */
+    --borderColor: hsla(220, 5%, 25%, 1);
+    --darkerBorderColor: hsla(220, 5%, 20%, 1);
+    --lighterBorderColor: hsla(0, 0%, 100%, 0.1);
+
+    /* Selectors - Soft grey-blue */
+    --selectorBackgroundColor: hsla(220, 8%, 22%, 1);
+    --selectorBackgroundColorAlpha: hsla(220, 8%, 22%, 0.5);
+
+    /* Buttons */
+    --btnMiniPlayColor: hsla(220, 10%, 10%, 0.8);
+    --btnMiniPlayBorderColor: hsla(220, 5%, 30%, 0.8);
+    
+    /* Primary Action / Submit Button */
+    --btnSubmitColor: hsla(220, 10%, 25%, 1);
+    --btnSubmitHoverColor: hsla(220, 10%, 30%, 1);
+
+    /* Checkboxes */
+    --checkboxCheckedBgColor: hsla(220, 20%, 35%, 1);
+
+    /* Submit Button Border */
+    --btnSubmitBorderColor: hsla(220, 10%, 35%, 1);
+}
+
+.disclaimerContainer {
+    display: block;
+}
+
+.disclaimerContainer form {
+    width: 100%;
+}
+
+#loginPage .manualLoginForm,
+#loginPage .visualLoginForm,
+#loginPage .btnManual,
+#loginPage .btnForgotPassword,
+#loginPage .btnQuick,
+#loginPage .btnSelectServer {
+    display: none !important;
+}
+
+#loginPage .readOnlyContent {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 !important;
+    padding: 1em;
+    z-index: 10;
+}
+
+#loginPage .loginDisclaimerContainer {
+    display: block !important;
+    width: min(92vw, 380px);
+}
+
+#loginPage .loginDisclaimer:empty {
+    display: none;
+}
+
+.sso-only-login {
+    padding: 2em 1.75em;
+    text-align: center;
+    background: hsla(220, 10%, 14%, 0.9);
+    border: 1px solid hsla(220, 5%, 25%, 1);
+    border-radius: 12px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+    backdrop-filter: blur(8px);
+}
+
+.sso-only-login h1 {
+    margin: 0 0 0.25em;
+    font-size: 1.6em;
+}
+
+.sso-only-login p {
+    margin: 0 0 1.5em;
+    opacity: 0.7;
+    font-size: 0.95em;
+}
+
+.sso-only-login form {
+    margin: 0;
+}
+
+.sso-only-login .button-submit {
+    width: 100%;
+    padding: 0.9em 1em;
+}</CustomCss>
+  <SplashscreenEnabled>true</SplashscreenEnabled>
+</BrandingOptions>

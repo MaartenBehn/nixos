@@ -1,6 +1,6 @@
 {
   flake.modules.nixos.server = { lib, pkgs, ... }: {
-    services.jellyseerr = {
+    services.seerr = {
       enable = true;
       port = 5055;
     };
