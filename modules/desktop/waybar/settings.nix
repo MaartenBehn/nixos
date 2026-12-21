@@ -1,5 +1,5 @@
 {
-  flake.modules.homeManager.hyprland = { pkgs, config, osConfig, lib, ... }:
+  flake.modules.homeManager.waybar-desktop = { pkgs, config, osConfig, lib, ... }:
     let
       custom = {
         font = "JetBrains Mono";

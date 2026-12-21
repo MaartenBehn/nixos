@@ -1,5 +1,5 @@
 {
-  flake.modules.homeManager.hyprland = { pkgs, lib, config, ... }:
+  flake.modules.homeManager.waybar-desktop = { pkgs, lib, config, ... }:
     let
       layout_names = builtins.attrNames config.layouts.layouts;
       layout_names_text = lib.strings.concatStringsSep ", " layout_names;

@@ -2,13 +2,17 @@
   flake.modules.homeManager.hyprland = { pkgs, config, ... }: {
     home.packages = (with pkgs; [
       hyprland
-      wl-clipboard                      # clipboard utils for wayland (wl-copy, wl-paste)
-      pavucontrol                       # pulseaudio volume controle (GUI)
+      wayland
+      seahorse
+      btop
+    ]);
+  };
+
+  flake.modules.homeManager.waybar-desktop = { pkgs, config, ... }: {
+    home.packages = (with pkgs; [
       swappy                            # snapshot editing tool
       python3
-
       killall
-
       awww
       #inputs.hypr-contrib.packages.${config.system_type}.grimblast
       grimblast
@@ -21,14 +25,12 @@
       cliphist
       wf-recorder
       glib
-      wayland
 
       networkmanagerapplet
-      seahorse
       blueman
-      btop
       poweralertd                       # Battery notifications
       brightnessctl                     # Brightness
     ]);
   };
+
 }

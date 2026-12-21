@@ -1,5 +1,5 @@
 {
-  flake.modules.homeManager.hyprland = { pkgs, ... }: 
+  flake.modules.homeManager.waybar-desktop = { pkgs, ... }: 
     let 
       toggle_blur = pkgs.writeScriptBin "toggle_blur" #fish
         ''

@@ -1,5 +1,36 @@
 {
-  flake.modules.homeManager.hyprland = {
+  flake.modules.homeManager.hyprland= {
+    wayland.windowManager.hyprland.extraConfig = #lua
+      ''
+      -- animations
+      hl.config({ animations = { enabled = true } })
+
+      hl.curve("fluent_decel", { type = "bezier", points = { { 0, 0.2 }, { 0.4, 1 } } })
+      hl.curve("easeOutCirc", { type = "bezier", points = { { 0, 0.55 }, { 0.45, 1 } } })
+      hl.curve("easeOutCubic", { type = "bezier", points = { { 0.33, 1 }, { 0.68, 1 } } })
+      hl.curve("fade_curve", { type = "bezier", points = { { 0, 0.55 }, { 0.45, 1 } } })
+
+      -- windows
+      hl.animation({ leaf = "windowsIn", enabled = false, speed = 4, bezier = "easeOutCubic", style = "popin 20%" })
+      hl.animation({ leaf = "windowsOut", enabled = false, speed = 4, bezier = "fluent_decel", style = "popin 80%" })
+      hl.animation({ leaf = "windowsMove", enabled = true, speed = 2, bezier = "fluent_decel", style = "slide" })
+
+      -- fade
+      hl.animation({ leaf = "fadeIn", enabled = true, speed = 3, bezier = "fade_curve" })
+      hl.animation({ leaf = "fadeOut", enabled = true, speed = 3, bezier = "fade_curve" })
+      hl.animation({ leaf = "fadeSwitch", enabled = false, speed = 1, bezier = "easeOutCirc" })
+      hl.animation({ leaf = "fadeShadow", enabled = true, speed = 10, bezier = "easeOutCirc" })
+      hl.animation({ leaf = "fadeDim", enabled = true, speed = 4, bezier = "fluent_decel" })
+
+      -- workspaces (styles: slide, slidevert, fade, slidefade, slidefadevert)
+      hl.animation({ leaf = "workspaces", enabled = true, speed = 4, bezier = "easeOutCubic", style = "fade" })
+
+      -- hl.animation({ leaf = "border", enabled = true, speed = 2.7, bezier = "easeOutCirc" })
+      -- hl.animation({ leaf = "borderangle", enabled = true, speed = 30, bezier = "fluent_decel", style = "once" })
+    '';
+  };
+
+  flake.modules.homeManager.waybar-desktop = {
     wayland.windowManager.hyprland.extraConfig = #lua
       ''
       -- general
@@ -54,32 +85,6 @@
           },
         },
       })
-
-      -- animations
-      hl.config({ animations = { enabled = true } })
-
-      hl.curve("fluent_decel", { type = "bezier", points = { { 0, 0.2 }, { 0.4, 1 } } })
-      hl.curve("easeOutCirc", { type = "bezier", points = { { 0, 0.55 }, { 0.45, 1 } } })
-      hl.curve("easeOutCubic", { type = "bezier", points = { { 0.33, 1 }, { 0.68, 1 } } })
-      hl.curve("fade_curve", { type = "bezier", points = { { 0, 0.55 }, { 0.45, 1 } } })
-
-      -- windows
-      hl.animation({ leaf = "windowsIn", enabled = false, speed = 4, bezier = "easeOutCubic", style = "popin 20%" })
-      hl.animation({ leaf = "windowsOut", enabled = false, speed = 4, bezier = "fluent_decel", style = "popin 80%" })
-      hl.animation({ leaf = "windowsMove", enabled = true, speed = 2, bezier = "fluent_decel", style = "slide" })
-
-      -- fade
-      hl.animation({ leaf = "fadeIn", enabled = true, speed = 3, bezier = "fade_curve" })
-      hl.animation({ leaf = "fadeOut", enabled = true, speed = 3, bezier = "fade_curve" })
-      hl.animation({ leaf = "fadeSwitch", enabled = false, speed = 1, bezier = "easeOutCirc" })
-      hl.animation({ leaf = "fadeShadow", enabled = true, speed = 10, bezier = "easeOutCirc" })
-      hl.animation({ leaf = "fadeDim", enabled = true, speed = 4, bezier = "fluent_decel" })
-
-      -- workspaces (styles: slide, slidevert, fade, slidefade, slidefadevert)
-      hl.animation({ leaf = "workspaces", enabled = true, speed = 4, bezier = "easeOutCubic", style = "fade" })
-
-      -- hl.animation({ leaf = "border", enabled = true, speed = 2.7, bezier = "easeOutCirc" })
-      -- hl.animation({ leaf = "borderangle", enabled = true, speed = 30, bezier = "fluent_decel", style = "once" })
     '';
   };
 }

@@ -1,5 +1,5 @@
 {
-flake.modules.homeManager.hyprland = { pkgs, ... }: {
+flake.modules.homeManager.waybar-desktop = { pkgs, ... }: {
   programs.waybar = {
     enable = true;
   };
@@ -8,7 +8,7 @@ flake.modules.homeManager.hyprland = { pkgs, ... }: {
   });
 };
 
-flake.modules.nixos.hyprland = { config, lib, ... }: {
+flake.modules.nixos.waybar-desktop = { config, lib, ... }: {
   systemd.tmpfiles.settings."50-user-waybar" = lib.mkIf config.preservation.enable {
     "/home/${config.my.username}/.config/waybar".d = {
       user = config.my.username;

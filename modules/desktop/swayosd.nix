@@ -1,5 +1,5 @@
 {
-  flake.modules.homeManager.hyprland = { pkgs, ... }: {
+  flake.modules.homeManager.waybar-desktop = { pkgs, ... }: {
     home.packages = with pkgs; [ swayosd ];
 
     wayland.windowManager.hyprland.extraConfig = #lua

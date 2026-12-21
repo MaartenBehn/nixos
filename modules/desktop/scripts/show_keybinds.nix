@@ -1,5 +1,5 @@
 {
-  flake.modules.homeManager.hyprland = { pkgs, ... }: 
+  flake.modules.homeManager.waybar-desktop = { pkgs, ... }: 
     let 
       script = pkgs.writeScriptBin "show-keybinds" #fish
         ''

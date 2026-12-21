@@ -1,5 +1,5 @@
 {
-  flake.modules.homeManager.hyprland = { pkgs, ... }: {
+  flake.modules.homeManager.waybar-desktop = { pkgs, ... }: {
     home.packages = [ pkgs.hyprlock ];
     xdg.configFile."hypr/hyprlock.conf".text = ''
       auth {

@@ -1,5 +1,5 @@
 {
-  flake.modules.homeManager.hyprland = { pkgs, config, ... }:
+  flake.modules.homeManager.waybar-desktop = { pkgs, config, ... }:
     let
 
       layout_actions =  builtins.map (name: {label = name; command = "set-layout ${name}";}) (builtins.attrNames config.layouts.layouts);

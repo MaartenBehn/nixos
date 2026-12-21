@@ -1,5 +1,5 @@
 {
-  flake.modules.homeManager.hyprland = { pkgs, config, ... }:
+  flake.modules.homeManager.waybar-desktop = { pkgs, config, ... }:
     let 
       wallpaper-picker = pkgs.writeScriptBin "wallpaper-picker" #fish
         ''
