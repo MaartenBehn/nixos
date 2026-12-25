@@ -1,8 +1,12 @@
 { lib, config, ... }: let 
-  setting_options = {
+  option_defs = {
     username = lib.mkOption {
       type = lib.types.str;
       default = "stroby";
+    };
+
+    home = lib.mkOption {
+      type = lib.types.str;
     };
 
     local_ip = lib.mkOption {
@@ -59,6 +63,13 @@
     };
   };
 
+  setting_options = lib.types.submodule ({ config, ... }: {
+    options = option_defs;
+    config.home = lib.mkDefault (
+      if config.username == "root" then "/root" else "/home/${config.username}"
+    );
+  });
+
   config_setting_options = {
 
     host = lib.mkOption {
@@ -69,16 +80,14 @@
       type = lib.types.str;
     };
 
-  } // setting_options;
+  } // option_defs;
 
-  inherit_settings = config: lib.mapAttrs (option_name: _: config.${option_name}) setting_options; 
+  inherit_settings = config: lib.mapAttrs (option_name: _: config.${option_name}) option_defs; 
 
 in {
   options = {
     my.hosts = lib.mkOption {
-      type = lib.types.attrsOf (lib.types.submodule {
-        options = setting_options;
-      });
+      type = lib.types.attrsOf setting_options;
     };
   };
 

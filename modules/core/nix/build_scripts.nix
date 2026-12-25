@@ -50,6 +50,21 @@
           cd -
         '';
 
+        nix-rebuild-asus-private-remote = pkgs.writeScriptBin "nix-rebuild-asus-private-remote" #fish
+        ''
+          #!${pkgs.fish}/bin/fish
+          cd /home/$USER/nixos/
+          git add --all
+          rsync -a --delete --info=progress2 --human-readable \
+            --exclude result \
+            --exclude target \
+            --exclude wine \
+            --exclude docs \
+            ./ asus-private:/home/$USER/nixos/
+          ssh -t asus-private "cd /home/\$USER/nixos && nh os switch -H asus --quiet --impure --keep-going . $argv"
+          cd -
+        '';
+
         nix-rebuild-pigman = pkgs.writeScriptBin "nix-rebuild-pigman" #fish
         ''
           #!${pkgs.fish}/bin/fish
@@ -74,7 +89,7 @@
           cd -
         '';
 
-      nix-rebuild-proxy-private = pkgs.writeScriptBin "nix-rebuild-proxy-private" #fish
+        nix-rebuild-proxy-private = pkgs.writeScriptBin "nix-rebuild-proxy-private" #fish
         ''
           #!${pkgs.fish}/bin/fish
           cd /home/$USER/nixos/
@@ -110,6 +125,7 @@
         nix-rebuild-local
         nix-rebuild-asus
         nix-rebuild-asus-private
+        nix-rebuild-asus-private-remote
         nix-rebuild-pigman
         nix-rebuild-proxy
         nix-rebuild-proxy-private
