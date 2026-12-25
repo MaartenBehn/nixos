@@ -1,0 +1,7 @@
+name = "inactive-workspaces"
+version = "0.1.0"
+description = "Workspaces not active on any monitor"
+api = "1"
+
+[look]
+bar = "Bar.qml"

@@ -10,5 +10,7 @@
         { match = "^spectra-music$"; icon = "music_note"; short = "music"; }
       ];
     };
+
+    programs.spectra.plugins.inactive-workspaces.src = ./inactive-workspaces;
   };
 }

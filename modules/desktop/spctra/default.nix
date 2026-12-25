@@ -35,7 +35,7 @@
         };
         #launcher.hidden = config.my.desktop.hiddenApps;
         bar = {
-          entries = [ "plugin:workspace-windows" "spacer" "privacy" "plugin:free-space" "modes" "tray" "connect" "audio" "status" "clock" ];
+          entries = [ "plugin:workspace-windows" "plugin:inactive-workspaces" "spacer" "privacy" "plugin:free-space" "modes" "tray" "connect" "audio" "status" "clock" ];
           workspaces = {
             look = "numbers";
             only = "all";
