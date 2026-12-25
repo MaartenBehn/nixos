@@ -1,0 +1,7 @@
+name = "workspace-windows"
+version = "0.1.0"
+description = "Active workspace number and its windows in x order"
+api = "1"
+
+[look]
+bar = "Bar.qml"

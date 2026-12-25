@@ -26,8 +26,6 @@
       inputs.spectra.homeManagerModules.default 
     ];
 
-    programs.spectra.vault.settings.unlock.keyring = true;
-
     programs.spectra = {
       shell.enable = true;
       shell.settings = {
@@ -37,18 +35,19 @@
         };
         #launcher.hidden = config.my.desktop.hiddenApps;
         bar = {
-          entries = ["workspaces" "spacer" "privacy" "modes" "tray" "status" "audio" "connect" "clock"];
+          entries = [ "plugin:workspace-windows" "spacer" "privacy" "plugin:free-space" "modes" "tray" "connect" "audio" "status" "clock" ];
           workspaces = {
             look = "numbers";
+            only = "all";
           };
           privacy.show = "used";
-          status.icons = [ "bluetooth" "battery" ];
+          status.icons = [ "bluetooth" "wifi" "battery" ];
           audio = {
             step = 0.05;
             max = 1.5;
           };
           tray = {
-            rest_collapsed = true;
+            rest_collapsed = false;
             menu_icons = "glyphs";
             tint = "spread";
             groups = [];
@@ -58,6 +57,7 @@
           at_start = true;
           entries = ["clock" "date" "password" "weather" "battery" "media" "calendar" "notifications"];
           privacy.notifications = "full";
+          fingerprint = "auto";
         };
         monitors.media = "left-of-main";
         clock.widget = {
@@ -122,10 +122,14 @@
       };
       vault = {
         enable = true;
-        autofill.enable = true;
-        passkeys.enable = true;
-        browser.enable = true;
-        settings.unlock.fingerprint.enable = true;
+        settings = {
+          autofill.enable = true;
+          passkeys.enable = true;
+          unlock = {
+            fingerprint.enable = true;
+            keyring = true;
+          };
+        };
       };
       files.enable = true;
       connect.enable = true;
