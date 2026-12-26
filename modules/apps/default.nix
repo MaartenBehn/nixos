@@ -1,7 +1,6 @@
 {
   flake.modules.homeManager.apps-minimal = { pkgs, ... }: {
     home.packages = (with pkgs; [
-      firefox
       gnome-disk-utility # sudo -E gnome-disks for it to work
     ]);
   };
@@ -58,6 +57,7 @@
   flake.modules.nixos.apps-minimal = { config, ... }: {
     preservation.preserveAt."/persistent".users.${config.my.username}.directories = [
       ".config/mozilla"
+      ".config/zen"
     ];
   };
 

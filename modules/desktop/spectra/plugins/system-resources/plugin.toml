@@ -1,0 +1,12 @@
+name = "system-resources"
+version = "0.1.0"
+description = "CPU, GPU, RAM usage and free disk space"
+api = "1"
+
+[program]
+exec = "./system-resources.fish"
+interval = 2
+icon = "speed"
+
+[look]
+bar = "Bar.qml"

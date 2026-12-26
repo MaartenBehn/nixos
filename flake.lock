@@ -749,7 +749,8 @@
         "sops-nix": "sops-nix",
         "sparkyfitness": "sparkyfitness",
         "spectra": "spectra",
-        "vpn-confinement": "vpn-confinement"
+        "vpn-confinement": "vpn-confinement",
+        "zen-browser": "zen-browser"
       }
     },
     "sops-nix": {
@@ -814,11 +815,11 @@
         "vault": "vault"
       },
       "locked": {
-        "lastModified": 1798113385,
-        "narHash": "sha256-sM9Bjpjmol4V47pjzFkekzq3tHg/KvUAE0cEAqoemsw=",
+        "lastModified": 1798235988,
+        "narHash": "sha256-Yc2OXLprzItZvMx6L541kKEFiNq0pOqT1aAudBCy+Vk=",
         "owner": "spectra-org",
         "repo": "shell",
-        "rev": "ed886a6688dca8be8fa188bf8d64422ea9fb9299",
+        "rev": "95c0221eca4ca3658ef40b9dbeaea1004adb5f59",
         "type": "github"
       },
       "original": {
@@ -999,6 +1000,29 @@
       "original": {
         "owner": "Maroka-chan",
         "repo": "VPN-Confinement",
+        "type": "github"
+      }
+    },
+    "zen-browser": {
+      "inputs": {
+        "home-manager": [
+          "home-manager"
+        ],
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1798261095,
+        "narHash": "sha256-ODE9PQIaE2KmUnwSHdSBvgU0Ow+b4/1gejTG3JyFlqM=",
+        "owner": "0xc000022070",
+        "repo": "zen-browser-flake",
+        "rev": "72a8b125a9551521244c01efec3221317a69d547",
+        "type": "github"
+      },
+      "original": {
+        "owner": "0xc000022070",
+        "repo": "zen-browser-flake",
         "type": "github"
       }
     }

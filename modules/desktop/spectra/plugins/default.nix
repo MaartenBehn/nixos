@@ -1,8 +1,9 @@
 {
   flake.modules.homeManager.spectra = { pkgs, inputs, ... }: {
-    home.packages = [ pkgs.jq ];
+    home.packages = [ pkgs.jq pkgs.procps pkgs.gawk ];
 
-    programs.spectra.plugins.free-space.src = ./free-space;
+    programs.spectra.plugins.system-resources.src = ./system-resources;
+    programs.spectra.plugins.inactive-workspaces.src = ./inactive-workspaces;
 
     programs.spectra.plugins.workspace-windows = {
       src = ./workspace-windows;
@@ -10,7 +11,5 @@
         { match = "^spectra-music$"; icon = "music_note"; short = "music"; }
       ];
     };
-
-    programs.spectra.plugins.inactive-workspaces.src = ./inactive-workspaces;
   };
 }

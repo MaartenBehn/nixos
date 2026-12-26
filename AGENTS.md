@@ -17,3 +17,4 @@ the usere uses fish as a shell respect that when giving commands to run.
 Use the tools to read files.
 Run all commnads with a timeout. 
 Spctra shell docs found under https://github.com/spectra-org/shell/tree/master/docs
+Example config of the spcrta shell can be found here https://github.com/anders130/dotfiles

@@ -35,7 +35,7 @@
         };
         #launcher.hidden = config.my.desktop.hiddenApps;
         bar = {
-          entries = [ "plugin:workspace-windows" "plugin:inactive-workspaces" "spacer" "privacy" "plugin:free-space" "modes" "tray" "connect" "audio" "status" "clock" ];
+          entries = [ "plugin:workspace-windows" "plugin:inactive-workspaces" "spacer" "privacy" "plugin:system-resources" "modes" "tray" "connect" "audio" "status" "clock" ];
           workspaces = {
             look = "numbers";
             only = "all";
@@ -59,11 +59,11 @@
           privacy.notifications = "full";
           fingerprint = "auto";
         };
-        monitors.media = "left-of-main";
         clock.widget = {
           enable = true;
           monitor = "right-of-main";
         };
+        monitors.media = "left-of-main";
         compat.caelestia_shortcuts = true;
         polkit.enable = true;
         weather.widget = {
@@ -100,6 +100,7 @@
         };
         theme.source = "wallpaper";
       };
+
       calendar = {
         enable = true;
         settings = {
@@ -113,6 +114,7 @@
           };
         };
       };
+
       music = {
         enable = true;
         settings = {
@@ -120,6 +122,7 @@
           lyrics.online = true;
         };
       };
+
       vault = {
         enable = true;
         settings = {
@@ -131,6 +134,7 @@
           };
         };
       };
+
       files.enable = true;
       connect.enable = true;
 
@@ -143,9 +147,7 @@
         portal.activation = true;
         #settings.web.styles = config.my.browser.themedSites;
       };
-
     };
-
 
     wayland.windowManager.hyprland.settings.config = {
       general = {

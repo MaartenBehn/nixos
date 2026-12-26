@@ -70,6 +70,10 @@ Item {
         return String(addr ?? "").toLowerCase().replace(/^0x/, "");
     }
 
+    function lua(s: var): string {
+        return String(s ?? "").replace(/\\/g, "\\\\").replace(/"/g, "\\\"");
+    }
+
     function ruleFor(cls: string): var {
         const rules = root.plugin?.settings?.rules ?? [];
         for (const r of rules) {
@@ -236,15 +240,12 @@ Item {
             return;
         const section = hit.section;
         const cmds = [];
-        if (section && root.monitor !== "") {
-            cmds.push(["hyprctl", "dispatch", "focusmonitor", root.monitor]);
-            if (section.monitor !== root.monitor)
-                cmds.push(["hyprctl", "dispatch", "moveworkspacetomonitor", String(section.name), root.monitor]);
+        if (section) {
+            const mon = root.monitor !== "" ? ', monitor = "' + root.lua(root.monitor) + '"' : "";
+            cmds.push(["hyprctl", "dispatch", 'hl.dsp.focus({ workspace = "' + root.lua(section.name) + '"' + mon + ' })']);
         }
-        if (section)
-            cmds.push(["hyprctl", "dispatch", "workspace", String(section.name)]);
         if (hit.kind === "window" && hit.item)
-            cmds.push(["hyprctl", "dispatch", "focuswindow", "address:0x" + root.normAddress(hit.item.id)]);
+            cmds.push(["hyprctl", "dispatch", 'hl.dsp.focus({ window = "address:0x' + root.lua(root.normAddress(hit.item.id)) + '" })']);
         root.runAll(cmds, 0, null);
     }
 
